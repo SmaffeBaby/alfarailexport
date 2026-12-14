@@ -1,0 +1,32 @@
+import { SiteHeader } from '../components/site-header'
+import '../shell.css'
+
+// Top-left coordinates of the 200 px star layers on the 1920 px Figma frame.
+const stars = [
+  { x: -40, y: 132, anchor: 'left' },
+  { x: 1245, y: 171 },
+  { x: 915, y: 508 },
+  { x: 307, y: 626 },
+  { x: 1310, y: 837 },
+  { x: 654, y: 1193 },
+  { x: 613, y: 1793 },
+  { x: -70, y: 1817, anchor: 'left' },
+  { x: 40, y: 6854, anchor: 'left' },
+  { x: 847, y: 7089 },
+]
+
+export function HomePage() {
+  return (
+    <div className="home-page">
+      <div className="home-page-stars" aria-hidden="true">
+        {stars.map(({ x, y, anchor }) => (
+          <span key={y} className="home-page-star" style={{
+            left: anchor === 'left' ? x : `calc(${(x + 100) / 1920 * 100}% - 100px)`,
+            top: y,
+          }} />
+        ))}
+      </div>
+      <SiteHeader />
+    </div>
+  )
+}

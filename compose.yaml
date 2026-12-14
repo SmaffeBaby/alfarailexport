@@ -8,8 +8,12 @@ services:
       target: frontend-development
     environment:
       DEV_API_URL: http://backend:3011
+      DEV_SUPABASE_URL: http://host.docker.internal:56421
+      VITE_SUPABASE_PUBLISHABLE_KEY: "${VITE_SUPABASE_PUBLISHABLE_KEY:-}"
+      VITE_SUPABASE_URL: "${VITE_SUPABASE_URL:-}"
     volumes:
-      - ./src:/app/src:ro
+      # TanStack Router updates routeTree.gen.ts when routes change.
+      - ./src:/app/src
       - ./public:/app/public:ro
       - ./index.html:/app/index.html:ro
     depends_on:
@@ -49,6 +53,9 @@ services:
     build:
       context: .
       target: frontend
+      args:
+        VITE_SUPABASE_PUBLISHABLE_KEY: "${VITE_SUPABASE_PUBLISHABLE_KEY:-}"
+        VITE_SUPABASE_URL: "${VITE_SUPABASE_URL:-}"
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3010}:80"
     depends_on:

@@ -1,0 +1,25 @@
+.home-page {
+  --home-background: #f4f4f7;
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--home-background);
+}
+
+.home-page-stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home-page-star {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  background-image:
+    linear-gradient(to bottom, var(--home-background), #d0d0db 50.481%, var(--home-background)),
+    linear-gradient(to left, var(--home-background), #d0d0db 50.481%, var(--home-background));
+  background-position: 99px 0, 0 99px;
+  background-size: 1px 200px, 200px 1px;
+  background-repeat: no-repeat;
+}

@@ -8,6 +8,8 @@ COPY public ./public
 CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
 FROM frontend-development AS frontend-build
+ARG VITE_SUPABASE_PUBLISHABLE_KEY
+ARG VITE_SUPABASE_URL
 RUN npm run build
 
 FROM nginx:stable-alpine AS frontend
