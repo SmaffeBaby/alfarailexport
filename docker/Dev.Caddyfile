@@ -1,0 +1,26 @@
+{
+	default_sni {$LAN_HOST:192.168.10.162}
+	skip_install_trust
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+	}
+	pki {
+		ca local {
+			name "Magnat Development CA"
+		}
+	}
+}
+
+https://{$LAN_HOST:192.168.10.162}:8443 {
+	tls internal
+	encode zstd gzip
+	reverse_proxy dev:3010 web:80 {
+		lb_policy first
+		fail_duration 2s
+		lb_try_duration 2s
+		transport http {
+			dial_timeout 1s
+		}
+	}
+}

@@ -1,0 +1,96 @@
+name: alfrailexport
+
+services:
+  dev:
+    profiles: [development]
+    build:
+      context: .
+      target: frontend-development
+    environment:
+      DEV_API_URL: http://backend:3011
+    volumes:
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - ./index.html:/app/index.html:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    profiles: [lan]
+    image: haproxy:3.2-alpine
+    environment:
+      LAN_HOST: "${LAN_HOST:-192.168.10.162}"
+      LAN_HTTPS_PORT: "${LAN_HTTPS_PORT:-3012}"
+    ports:
+      - "${LAN_HOST:-192.168.10.162}:${LAN_HTTPS_PORT:-3012}:8443"
+      - "127.0.0.1:${LAN_HTTPS_PORT:-3012}:8443"
+    volumes:
+      - ./docker/https-entry.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      - tls
+    restart: unless-stopped
+
+  tls:
+    profiles: [lan]
+    image: caddy:2-alpine
+    environment:
+      LAN_HOST: "${LAN_HOST:-192.168.10.162}"
+    volumes:
+      - ./docker/Dev.Caddyfile:/etc/caddy/Caddyfile:ro
+      - development-ca:/data
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      target: frontend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3010}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      target: backend
+    environment:
+      REDIS_URL: redis://redis:6379
+      CACHE_TTL_SECONDS: "${CACHE_TTL_SECONDS:-300}"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3011/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  development-ca:
+    external: true
+    name: magnat-password_local-tls-data

@@ -1,0 +1,26 @@
+project_id = "alfrailexport"
+
+[api]
+port = 56421
+
+[db]
+port = 56422
+shadow_port = 56420
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[studio]
+port = 56423
+
+[local_smtp]
+port = 56424
+
+[auth]
+site_url = "http://127.0.0.1:3010"
+additional_redirect_urls = ["http://localhost:3010"]
+enable_signup = false
+
+[analytics]
+port = 56427

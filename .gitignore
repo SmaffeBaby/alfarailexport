@@ -1,0 +1,11 @@
+.idea/
+node_modules/
+dist/
+target/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+magnat-development-ca.crt
+supabase/.branches/
+supabase/.temp/
