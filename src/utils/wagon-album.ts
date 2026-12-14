@@ -1,4 +1,5 @@
-import type { WagonAlbumRecord, WagonCategory } from '../types/wagon-album'
+import { wagonCategoryCards } from '../assets/wagon-categories'
+import type { WagonAlbumRecord, WagonCategory, WagonCategoryPhotos } from '../types/wagon-album'
 import { isHeaderLink } from './header-settings'
 
 export const wagonCategoryLimit = 40
@@ -17,6 +18,7 @@ export const defaultWagonAlbum: WagonAlbumRecord = {
     ['tank-wagon', 'Цистерна'],
     ['covered-wagon', 'Крытый вагон'],
   ].map(([id, label]) => ({ id, label, href: '' })),
+  categoryPhotos: {},
   photo: '',
 }
 
@@ -36,6 +38,16 @@ export function readWagonCategories(value: unknown): WagonCategory[] {
 export function readWagonPhoto(value: unknown) {
   return typeof value === 'string' && value.length <= 800_000
     && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/u.test(value) ? value : ''
+}
+
+export function readWagonCategoryPhotos(value: unknown): WagonCategoryPhotos {
+  if (!value || typeof value !== 'object') return {}
+  const photos: WagonCategoryPhotos = {}
+  for (const { id } of wagonCategoryCards) {
+    const photo = readWagonPhoto((value as Record<string, unknown>)[id])
+    if (photo) photos[id] = photo
+  }
+  return photos
 }
 
 export async function prepareWagonPhoto(file: File) {

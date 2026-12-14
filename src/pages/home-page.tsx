@@ -1,6 +1,7 @@
 import { HomeFeature } from '../components/home-feature'
 import { SiteHeader } from '../components/site-header'
 import { WagonAlbum } from '../components/wagon-album'
+import { WagonCategoryGrid } from '../components/wagon-category-grid'
 import '../shell.css'
 
 // Top-left coordinates of the 200 px star layers on the 1920 px Figma frame.
@@ -31,6 +32,7 @@ export function HomePage() {
       <SiteHeader />
       <HomeFeature />
       <WagonAlbum />
+      <WagonCategoryGrid />
     </div>
   )
 }
