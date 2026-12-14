@@ -1,7 +1,25 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Druk Wide Cyr';
+  src: local('Druk Wide Cyr Bold'), local('DrukWideCyr-Bold'), local('Druk Wide Cyrillic Bold');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @layer base {
+  :root {
+    --site-text-font: system-ui, sans-serif;
+    --site-display-font: system-ui, sans-serif;
+  }
+
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
+  }
+
+  #root:empty {
+    min-height: 100dvh;
+    background: #f4f4f7;
   }
 }

@@ -1,0 +1,2 @@
+# Exclude deployment scripts from GitHub language statistics.
+*.sh -linguist-detectable

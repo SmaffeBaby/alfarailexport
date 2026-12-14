@@ -1,3 +1,4 @@
+import { HomeFeature } from '../components/home-feature'
 import { SiteHeader } from '../components/site-header'
 import '../shell.css'
 
@@ -27,6 +28,7 @@ export function HomePage() {
         ))}
       </div>
       <SiteHeader />
+      <HomeFeature />
     </div>
   )
 }
