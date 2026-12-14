@@ -20,7 +20,7 @@ export const defaultHomeFeature: HomeFeatureSettings = {
     { id: 'title-3', text: 'транспортом' },
   ],
   actions: [
-    { id: 'quote', label: 'Рассчитать стоимость', href: 'tel:+78123319093' },
+    { id: 'quote', label: 'Рассчитать стоимость', href: '#request' },
     { id: 'services', label: 'Наши услуги', href: '#services' },
   ],
   servicesTitle: 'Наши услуги',

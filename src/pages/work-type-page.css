@@ -1,0 +1,45 @@
+.work-type-page {
+  min-height: 100dvh;
+  background: #d0d0db;
+  color: #2d2e32;
+}
+
+.work-type-page-content {
+  max-width: 1920px;
+  margin-inline: auto;
+  padding: clamp(40px, 6vw, 115px) clamp(20px, 2.084vw, 40px) 72px;
+  font: 500 18px/1.5 var(--site-text-font);
+}
+
+.work-type-page-back {
+  display: inline-block;
+  margin-bottom: clamp(22px, 3vw, 42px);
+  text-decoration: underline;
+}
+
+.work-type-page-content h1 {
+  color: #000;
+  font: 700 clamp(28px, 3.125vw, 60px) / 1.22 var(--site-display-font);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.work-type-page-content p {
+  max-width: 72ch;
+  margin: 24px 0 32px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.work-type-page-quote {
+  display: inline-flex;
+  padding: 12px 18px;
+  border-radius: 15px;
+  background: #ec2227;
+  color: #fff;
+}
+
+.work-type-page-content a:focus-visible {
+  outline: 2px solid #111827;
+  outline-offset: 4px;
+}

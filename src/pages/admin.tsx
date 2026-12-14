@@ -5,6 +5,7 @@ import { headerImages, headerImageSrc } from '../assets/header'
 import { GeographyEditor } from '../components/admin/geography-editor'
 import { HomeFeatureEditor } from '../components/admin/home-feature-editor'
 import { WagonAlbumEditor } from '../components/admin/wagon-album-editor'
+import { QuoteEditor, WorkTypesEditor } from '../components/admin/work-quote-editors'
 import { useSession } from '../composables/use-session'
 import { headerQuery } from '../queries/header'
 import { saveHeader } from '../services/header'
@@ -290,7 +291,10 @@ export function Admin({ section }: { section?: AdminSection }) {
     return <AdminCard><p className="mb-4">У этой учётной записи нет доступа к админке.</p>{signOutButton}{signOutFeedback}</AdminCard>
   }
 
-  const sectionNames = { services: 'Услуги', home: 'Первый экран', 'wagon-album': 'Альбом вагонов', geography: 'География деятельности' }
+  const sectionNames = {
+    services: 'Услуги', home: 'Первый экран', 'wagon-album': 'Альбом вагонов', geography: 'География деятельности',
+    'work-types': 'Типы работ', quote: 'Расчет стоимости',
+  }
   const sectionName = section ? sectionNames[section] : 'Хедер'
   const editorKey = `${session.user.id}:${section ?? 'header'}`
   const sectionLink = 'block rounded-md px-3 py-2 hover:bg-slate-100 aria-[current=page]:bg-slate-200'
@@ -311,6 +315,10 @@ export function Admin({ section }: { section?: AdminSection }) {
             aria-current={section === 'wagon-album' ? 'page' : undefined} className={sectionLink}>Альбом вагонов</Link>
           <Link to="/admin" search={{ section: 'geography' }} activeOptions={{ exact: true, includeSearch: true }}
             aria-current={section === 'geography' ? 'page' : undefined} className={sectionLink}>География деятельности</Link>
+          <Link to="/admin" search={{ section: 'work-types' }} activeOptions={{ exact: true, includeSearch: true }}
+            aria-current={section === 'work-types' ? 'page' : undefined} className={sectionLink}>Типы работ</Link>
+          <Link to="/admin" search={{ section: 'quote' }} activeOptions={{ exact: true, includeSearch: true }}
+            aria-current={section === 'quote' ? 'page' : undefined} className={sectionLink}>Расчет стоимости</Link>
         </nav>
       </aside>
       <main className="min-w-0 p-5 md:p-8">
@@ -321,6 +329,8 @@ export function Admin({ section }: { section?: AdminSection }) {
         {signOutFeedback}
         {section === 'wagon-album' && <WagonAlbumEditor key={editorKey} />}
         {section === 'geography' && <GeographyEditor key={editorKey} />}
+        {section === 'work-types' && <WorkTypesEditor key={editorKey} />}
+        {section === 'quote' && <QuoteEditor key={editorKey} userId={session.user.id} />}
         {(section === 'home' || section === 'services') && <HomeFeatureEditor key={editorKey} section={section} />}
         {!section && <HeaderEditor key={editorKey} />}
       </main>

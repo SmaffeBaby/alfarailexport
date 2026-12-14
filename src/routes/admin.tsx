@@ -5,6 +5,7 @@ import type { AdminSection } from '../types/home-feature'
 export const Route = createFileRoute('/admin')({
   validateSearch: (search: Record<string, unknown>): { section?: AdminSection } =>
     search.section === 'home' || search.section === 'services' || search.section === 'wagon-album' || search.section === 'geography'
+      || search.section === 'work-types' || search.section === 'quote'
       ? { section: search.section } : {},
   component: AdminRoute,
 })

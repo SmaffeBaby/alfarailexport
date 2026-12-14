@@ -7,7 +7,7 @@ import './site-header.css'
 
 const [logoImage, searchImage, companyImage] = headerImages
 
-export function SiteHeader() {
+export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
   const { data } = useQuery(headerQuery)
   const header = data?.settings ?? defaultHeader
   const headerRef = useRef<HTMLElement>(null)
@@ -15,6 +15,7 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const resolveHref = (href: string) => homeAnchors && href.startsWith('#') ? `/${href}` : href
 
   useEffect(() => {
     const element = headerRef.current
@@ -56,7 +57,7 @@ export function SiteHeader() {
     { id: 'company', label: header.companyLabel, href: header.companyHref, indicator: true },
     { id: 'contacts', label: header.contactsLabel, href: header.contactsHref, indicator: false },
     ...header.additionalLinks.map((link) => ({ ...link, indicator: false })),
-  ]
+  ].map((link) => ({ ...link, href: resolveHref(link.href) }))
   const results = links.filter(({ label }) => label.toLocaleLowerCase('ru').includes(search.trim().toLocaleLowerCase('ru')))
   const phoneHref = 'tel:' + header.phone.replace(/[^+\d]/g, '')
 
@@ -69,7 +70,7 @@ export function SiteHeader() {
       }
     }}>
       <div className="site-header-row">
-        <a className="site-header-logo" href={header.logoHref}>
+        <a className="site-header-logo" href={resolveHref(header.logoHref)}>
           <img src={headerImageSrc(logoImage, header.logoSvg)} alt={header.logoLabel}
             width={logoImage.width} height={logoImage.height} />
         </a>
@@ -90,7 +91,7 @@ export function SiteHeader() {
         </nav>
         <div className="site-header-actions">
           <a className="site-header-phone" href={phoneHref}>{header.phone}</a>
-          <a className="site-header-cta" href={header.requestHref}>{header.requestLabel}</a>
+          <a className="site-header-cta" href={resolveHref(header.requestHref)}>{header.requestLabel}</a>
         </div>
       </div>
       <section id="header-search" className="site-header-search-panel" hidden={!searchOpen} aria-label={header.searchLabel}>
