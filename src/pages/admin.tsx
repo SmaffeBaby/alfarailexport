@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { headerImages, headerImageSrc } from '../assets/header'
+import { GeographyEditor } from '../components/admin/geography-editor'
 import { HomeFeatureEditor } from '../components/admin/home-feature-editor'
 import { WagonAlbumEditor } from '../components/admin/wagon-album-editor'
 import { useSession } from '../composables/use-session'
@@ -9,7 +10,7 @@ import { headerQuery } from '../queries/header'
 import { saveHeader } from '../services/header'
 import { supabase } from '../services/supabase'
 import type { HeaderLink, HeaderRecord, HeaderSettings } from '../types/header'
-import type { HomeEditorSection } from '../types/home-feature'
+import type { AdminSection } from '../types/home-feature'
 import {
   headerFields, headerLabelMaxLength, headerLinkMaxLength, isHeaderLink, isSvg, svgMaxBytes,
 } from '../utils/header-settings'
@@ -256,7 +257,7 @@ function HeaderEditor() {
   return <HeaderForm initial={header.data} />
 }
 
-export function Admin({ section }: { section?: HomeEditorSection | 'wagon-album' }) {
+export function Admin({ section }: { section?: AdminSection }) {
   const session = useSession()
   const [signOutError, setSignOutError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
@@ -289,7 +290,7 @@ export function Admin({ section }: { section?: HomeEditorSection | 'wagon-album'
     return <AdminCard><p className="mb-4">У этой учётной записи нет доступа к админке.</p>{signOutButton}{signOutFeedback}</AdminCard>
   }
 
-  const sectionNames = { services: 'Услуги', home: 'Первый экран', 'wagon-album': 'Альбом вагонов' }
+  const sectionNames = { services: 'Услуги', home: 'Первый экран', 'wagon-album': 'Альбом вагонов', geography: 'География деятельности' }
   const sectionName = section ? sectionNames[section] : 'Хедер'
   const editorKey = `${session.user.id}:${section ?? 'header'}`
   const sectionLink = 'block rounded-md px-3 py-2 hover:bg-slate-100 aria-[current=page]:bg-slate-200'
@@ -308,6 +309,8 @@ export function Admin({ section }: { section?: HomeEditorSection | 'wagon-album'
             aria-current={section === 'services' ? 'page' : undefined} className={sectionLink}>Услуги</Link>
           <Link to="/admin" search={{ section: 'wagon-album' }} activeOptions={{ exact: true, includeSearch: true }}
             aria-current={section === 'wagon-album' ? 'page' : undefined} className={sectionLink}>Альбом вагонов</Link>
+          <Link to="/admin" search={{ section: 'geography' }} activeOptions={{ exact: true, includeSearch: true }}
+            aria-current={section === 'geography' ? 'page' : undefined} className={sectionLink}>География деятельности</Link>
         </nav>
       </aside>
       <main className="min-w-0 p-5 md:p-8">
@@ -317,6 +320,7 @@ export function Admin({ section }: { section?: HomeEditorSection | 'wagon-album'
         </div>
         {signOutFeedback}
         {section === 'wagon-album' && <WagonAlbumEditor key={editorKey} />}
+        {section === 'geography' && <GeographyEditor key={editorKey} />}
         {(section === 'home' || section === 'services') && <HomeFeatureEditor key={editorKey} section={section} />}
         {!section && <HeaderEditor key={editorKey} />}
       </main>

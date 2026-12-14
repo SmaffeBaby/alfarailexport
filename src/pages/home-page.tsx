@@ -1,4 +1,5 @@
 import { HomeFeature } from '../components/home-feature'
+import { HomeGeography } from '../components/home-geography'
 import { SiteHeader } from '../components/site-header'
 import { WagonAlbum } from '../components/wagon-album'
 import { WagonCategoryGrid } from '../components/wagon-category-grid'
@@ -33,6 +34,7 @@ export function HomePage() {
       <HomeFeature />
       <WagonAlbum />
       <WagonCategoryGrid />
+      <HomeGeography />
     </div>
   )
 }

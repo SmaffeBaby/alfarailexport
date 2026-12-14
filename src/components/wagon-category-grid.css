@@ -1,6 +1,7 @@
 .wagon-category-grid {
   --wagon-grid-red: #ec2227;
   position: relative;
+  z-index: 1;
   overflow: clip;
   margin-top: clamp(42px, 6.354vw, 122px);
   background:

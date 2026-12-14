@@ -16,3 +16,4 @@ export type HomeFeatureSettings = {
 }
 export type HomeFeatureRecord = { revision: number; settings: HomeFeatureSettings }
 export type HomeEditorSection = 'home' | 'services'
+export type AdminSection = HomeEditorSection | 'wagon-album' | 'geography'

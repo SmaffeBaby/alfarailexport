@@ -6,12 +6,12 @@ import { wagonAlbumQuery } from '../../queries/wagon-album'
 import { saveWagonAlbum } from '../../services/wagon-album'
 import type { WagonAlbumRecord, WagonCategory, WagonCategoryCardId } from '../../types/wagon-album'
 import { headerLinkMaxLength, isHeaderLink } from '../../utils/header-settings'
-import { prepareWagonPhoto, wagonCategoryLimit, wagonLabelLimit } from '../../utils/wagon-album'
+import { prepareSiteImage, siteImageAccept } from '../../utils/site-image'
+import { wagonCategoryLimit, wagonLabelLimit } from '../../utils/wagon-album'
 
 const inputClass = 'mt-1 w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-sm'
 const buttonClass = 'cursor-pointer rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 disabled:opacity-60'
 const secondaryButtonClass = 'cursor-pointer rounded-md border border-slate-400 px-3 py-2 text-sm hover:bg-slate-100 disabled:opacity-60'
-const photoAccept = 'image/jpeg,image/png,image/webp'
 
 function WagonAlbumForm({ initial }: { initial: WagonAlbumRecord }) {
   const [draft, setDraft] = useState(initial)
@@ -56,7 +56,7 @@ function WagonAlbumForm({ initial }: { initial: WagonAlbumRecord }) {
     setError('')
     save.reset()
     try {
-      apply(await prepareWagonPhoto(file))
+      apply(await prepareSiteImage(file))
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Не удалось подготовить фотографию.')
     } finally {
@@ -93,7 +93,7 @@ function WagonAlbumForm({ initial }: { initial: WagonAlbumRecord }) {
                   <img src={photo || image} alt={`Предпросмотр — ${title}`}
                     className="aspect-video w-full rounded-md bg-slate-100 object-contain" loading="lazy" />
                   <label className="mt-2 block text-sm font-medium">Загрузить изображение
-                    <input type="file" accept={photoAccept} className={inputClass}
+                    <input type="file" accept={siteImageAccept} className={inputClass}
                       onChange={(event) => {
                         const file = event.currentTarget.files?.[0]
                         event.currentTarget.value = ''
@@ -151,7 +151,7 @@ function WagonAlbumForm({ initial }: { initial: WagonAlbumRecord }) {
           <img src={draft.photo || defaultPhoto} alt="Предпросмотр фотографии блока"
             className="max-h-56 max-w-full rounded-md bg-slate-100 object-contain" />
           <label className="block text-sm font-medium">Загрузить фотографию
-            <input type="file" accept={photoAccept} className={inputClass}
+            <input type="file" accept={siteImageAccept} className={inputClass}
               onChange={(event) => {
                 const file = event.currentTarget.files?.[0]
                 event.currentTarget.value = ''

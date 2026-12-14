@@ -1,0 +1,66 @@
+.home-geography {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  margin-top: calc(-1 * var(--wagon-grid-tail));
+  background: #d0d0db;
+  color: #111827;
+}
+
+.home-geography-lines {
+  position: absolute;
+  z-index: -1;
+  inset: auto auto .02% -23.09%;
+  width: 247.25%;
+  max-width: none;
+  height: auto;
+  opacity: .2;
+  pointer-events: none;
+}
+
+.home-geography-content {
+  max-width: 1920px;
+  margin-inline: auto;
+  padding-block: clamp(100px, 16.667vw, 320px) clamp(36px, 5.208vw, 100px);
+}
+
+.home-geography-copy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(16px, 1.042vw, 20px);
+  padding-inline: clamp(20px, 2.084vw, 40px);
+}
+
+.home-geography-copy h2 {
+  color: #000;
+  font: 700 clamp(24px, 2.604vw, 50px) / 1.22 var(--site-display-font);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.home-geography-copy h2 span {
+  display: block;
+  color: #ec2227;
+}
+
+.home-geography-copy p {
+  font: 500 clamp(16px, 1.25vw, 24px) / 1.25 var(--site-text-font);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.home-geography-visual {
+  margin: clamp(30px, 2.708vw, 52px) clamp(16px, 3.125vw, 60px) 0;
+}
+
+@media (max-width: 760px) {
+  .home-geography-copy {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .home-geography-copy p {
+    line-height: 1.45;
+  }
+}

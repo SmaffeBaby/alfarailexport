@@ -1,5 +1,6 @@
 import type { WagonAlbumRecord } from '../types/wagon-album'
-import { defaultWagonAlbum, readWagonCategories, readWagonCategoryPhotos, readWagonPhoto } from '../utils/wagon-album'
+import { readSiteImage } from '../utils/site-image'
+import { defaultWagonAlbum, readWagonCategories, readWagonCategoryPhotos } from '../utils/wagon-album'
 import { supabase } from './supabase'
 
 const albumColumns = 'revision, categories, category_photos, photo'
@@ -9,7 +10,7 @@ function readAlbum(data: { revision: number; categories: unknown; category_photo
     revision: data.revision,
     categories: readWagonCategories(data.categories),
     categoryPhotos: readWagonCategoryPhotos(data.category_photos),
-    photo: readWagonPhoto(data.photo),
+    photo: readSiteImage(data.photo),
   }
 }
 

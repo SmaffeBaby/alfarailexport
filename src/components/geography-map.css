@@ -1,0 +1,140 @@
+.geography-map-wrap {
+  position: relative;
+}
+
+.geography-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1800 / 978;
+}
+
+.geography-map-custom {
+  object-fit: contain;
+}
+
+.geography-map-silhouette,
+.geography-map-region {
+  position: absolute;
+  pointer-events: none;
+}
+
+.geography-map-silhouette {
+  inset: -.1% auto auto -.0556%;
+  width: 100.1111%;
+  max-width: none;
+  height: auto;
+}
+
+.geography-map-region img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.geography-map-region .geography-map-region-highlight {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+.geography-map-region[data-active='true'] .geography-map-region-highlight {
+  opacity: 1;
+}
+
+.geography-map-hit-areas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.geography-map-hit-areas use {
+  pointer-events: visiblePainted;
+}
+
+.geography-map-hit-areas [data-contact='true'] {
+  cursor: pointer;
+}
+
+.geography-map-marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: max(20px, 2.25%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+button.geography-map-marker {
+  cursor: pointer;
+  width: max(24px, 2.25%);
+}
+
+.geography-map-marker:focus-visible {
+  outline: 2px solid #111827;
+  outline-offset: 1px;
+}
+
+.geography-map-marker-art {
+  position: relative;
+  width: 74%;
+  aspect-ratio: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease-out;
+}
+
+.geography-map-marker-art img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.geography-map-marker-art img:nth-child(1) { width: 100%; }
+.geography-map-marker-art img:nth-child(2) { width: 66.667%; }
+.geography-map-marker-art img:nth-child(3) { width: 40%; }
+
+.geography-map-marker:is([data-active='true'], :focus-visible) .geography-map-marker-art {
+  opacity: 1;
+}
+
+.geography-map-contact {
+  position: absolute;
+  bottom: 52%;
+  left: 22.17%;
+  width: clamp(200px, 23vw, 380px);
+  padding: clamp(12px, 1.56vw, 30px);
+  border-radius: 20px;
+  background: #fff;
+  color: #111827;
+  font: 500 14px/1.35 var(--site-text-font);
+  overflow-wrap: anywhere;
+}
+
+.geography-map-contact a {
+  display: block;
+  color: #b31b1e;
+  text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+  .geography-map-contact {
+    position: static;
+    width: 100%;
+    max-width: 380px;
+    margin: 20px auto 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geography-map-region .geography-map-region-highlight,
+  .geography-map-marker-art {
+    transition: none;
+  }
+}
