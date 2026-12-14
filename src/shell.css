@@ -1,5 +1,6 @@
 .home-page {
   --home-background: #f4f4f7;
+  --home-side-column: 25.2604167%;
   position: relative;
   min-height: 100dvh;
   background-color: var(--home-background);

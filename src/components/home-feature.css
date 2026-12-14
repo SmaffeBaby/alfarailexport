@@ -6,9 +6,7 @@
   --metric-art-unit: min(1px, calc(100vw / 1920));
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(25.2604vw, 485px);
-  max-width: 1920px;
-  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr) var(--home-side-column);
   padding-top: clamp(64px, 7.8125vw, 150px);
   color: #111827;
   font: 500 18px/1.22 var(--site-text-font);
@@ -349,6 +347,24 @@
 .home-feature :is(a, button, ul):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
+}
+
+@media (min-width: 2280px) {
+  .home-feature-track {
+    grid-auto-columns: calc((100% - 4 * var(--track-gap)) / 5);
+  }
+}
+
+@media (min-width: 2780px) {
+  .home-feature-track {
+    grid-auto-columns: calc((100% - 5 * var(--track-gap)) / 6);
+  }
+}
+
+@media (min-width: 3340px) {
+  .home-feature-track {
+    grid-auto-columns: calc((100% - 6 * var(--track-gap)) / 7);
+  }
 }
 
 @media (max-width: 1280px) {

@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { headerImages, headerImageSrc } from '../assets/header'
 import { HomeFeatureEditor } from '../components/admin/home-feature-editor'
+import { WagonAlbumEditor } from '../components/admin/wagon-album-editor'
 import { useSession } from '../composables/use-session'
 import { headerQuery } from '../queries/header'
 import { saveHeader } from '../services/header'
@@ -255,7 +256,7 @@ function HeaderEditor() {
   return <HeaderForm initial={header.data} />
 }
 
-export function Admin({ section }: { section?: HomeEditorSection }) {
+export function Admin({ section }: { section?: HomeEditorSection | 'wagon-album' }) {
   const session = useSession()
   const [signOutError, setSignOutError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
@@ -288,7 +289,9 @@ export function Admin({ section }: { section?: HomeEditorSection }) {
     return <AdminCard><p className="mb-4">У этой учётной записи нет доступа к админке.</p>{signOutButton}{signOutFeedback}</AdminCard>
   }
 
-  const sectionName = section === 'services' ? 'Услуги' : section === 'home' ? 'Первый экран' : 'Хедер'
+  const sectionNames = { services: 'Услуги', home: 'Первый экран', 'wagon-album': 'Альбом вагонов' }
+  const sectionName = section ? sectionNames[section] : 'Хедер'
+  const editorKey = `${session.user.id}:${section ?? 'header'}`
   const sectionLink = 'block rounded-md px-3 py-2 hover:bg-slate-100 aria-[current=page]:bg-slate-200'
 
   return (
@@ -303,6 +306,8 @@ export function Admin({ section }: { section?: HomeEditorSection }) {
             aria-current={section === 'home' ? 'page' : undefined} className={sectionLink}>Первый экран</Link>
           <Link to="/admin" search={{ section: 'services' }} activeOptions={{ exact: true, includeSearch: true }}
             aria-current={section === 'services' ? 'page' : undefined} className={sectionLink}>Услуги</Link>
+          <Link to="/admin" search={{ section: 'wagon-album' }} activeOptions={{ exact: true, includeSearch: true }}
+            aria-current={section === 'wagon-album' ? 'page' : undefined} className={sectionLink}>Альбом вагонов</Link>
         </nav>
       </aside>
       <main className="min-w-0 p-5 md:p-8">
@@ -311,9 +316,9 @@ export function Admin({ section }: { section?: HomeEditorSection }) {
           {signOutButton}
         </div>
         {signOutFeedback}
-        {section
-          ? <HomeFeatureEditor key={`${session.user.id}:${section}`} section={section} />
-          : <HeaderEditor key={session.user.id} />}
+        {section === 'wagon-album' && <WagonAlbumEditor key={editorKey} />}
+        {(section === 'home' || section === 'services') && <HomeFeatureEditor key={editorKey} section={section} />}
+        {!section && <HeaderEditor key={editorKey} />}
       </main>
     </div>
   )
