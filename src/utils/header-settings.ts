@@ -22,6 +22,10 @@ export const svgMaxBytes = 64 * 1024
 export const headerLabelMaxLength = 160
 export const headerLinkMaxLength = 2048
 
+export function headerPhoneHref(phone: string) {
+  return 'tel:' + phone.replace(/[^+\d]/g, '')
+}
+
 export function isHeaderLink(value: string) {
   if (value.length > headerLinkMaxLength) return false
   if (/[\s\\\x00-\x1f\x7f]/u.test(value)) return false

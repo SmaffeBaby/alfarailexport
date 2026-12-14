@@ -4,6 +4,7 @@
   --wagon-grid-tail: calc(200 / 1920 * 100vw);
   position: relative;
   min-height: 100dvh;
+  padding-bottom: clamp(64px, 11vw, 220px);
   background-color: var(--home-background);
 }
 

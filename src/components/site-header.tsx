@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { headerImages, headerImageSrc } from '../assets/header'
 import { headerQuery } from '../queries/header'
-import { defaultHeader } from '../utils/header-settings'
+import { defaultHeader, headerPhoneHref } from '../utils/header-settings'
 import './site-header.css'
 
 const [logoImage, searchImage, companyImage] = headerImages
@@ -59,7 +59,6 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
     ...header.additionalLinks.map((link) => ({ ...link, indicator: false })),
   ].map((link) => ({ ...link, href: resolveHref(link.href) }))
   const results = links.filter(({ label }) => label.toLocaleLowerCase('ru').includes(search.trim().toLocaleLowerCase('ru')))
-  const phoneHref = 'tel:' + header.phone.replace(/[^+\d]/g, '')
 
   return (
     <header ref={headerRef} className="site-header" data-scroll-hidden={hiddenOnScroll}
@@ -90,7 +89,7 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
           ))}
         </nav>
         <div className="site-header-actions">
-          <a className="site-header-phone" href={phoneHref}>{header.phone}</a>
+          <a className="site-header-phone" href={headerPhoneHref(header.phone)}>{header.phone}</a>
           <a className="site-header-cta" href={resolveHref(header.requestHref)}>{header.requestLabel}</a>
         </div>
       </div>

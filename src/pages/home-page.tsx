@@ -1,4 +1,5 @@
 import { HomeCompanyNews } from '../components/home-company-news'
+import { HomeContacts } from '../components/home-contacts'
 import { HomeFeature } from '../components/home-feature'
 import { HomeGeography } from '../components/home-geography'
 import { HomeWorkQuote } from '../components/home-work-quote'
@@ -37,6 +38,7 @@ export function HomePage() {
       <HomeGeography />
       <HomeWorkQuote />
       <HomeCompanyNews />
+      <HomeContacts />
     </div>
   )
 }
