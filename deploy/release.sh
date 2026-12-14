@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repository=SmaffeBaby/alfarailexport
+project=/home/devadmin/dev-projects/alfrailexport
+state=/var/lib/alfrailexport-ci
+runtime=/etc/dev-check-public/sites/alfrailexport/runtime
+supabase="$project/supabase/production"
+site=https://alfrailexport.app.devcheck.ru
+
+exec 9>/run/lock/alfrailexport-release.lock
+flock -n 9 || exit 0
+install -d -m 750 "$state"
+install -d -m 700 "$state/backups"
+install -d -m 755 "$project/.releases"
+git_dir="$state/source.git"
+if [[ ! -d "$git_dir" ]]; then
+    git init --bare "$git_dir"
+fi
+
+git --git-dir="$git_dir" fetch --no-tags "https://github.com/$repository.git"     '+refs/heads/main:refs/heads/main'
+sha=$(git --git-dir="$git_dir" rev-parse refs/heads/main)
+old_sha=
+if [[ -f "$runtime/release.json" ]]; then
+    old_sha=$(jq -er '.sha | select(test("^[a-f0-9]{40}$"))' "$runtime/release.json")
+fi
+[[ "$sha" != "$old_sha" ]] || exit 0
+
+api="https://api.github.com/repos/$repository/actions"
+github() {
+    curl -fsS --connect-timeout 5 --max-time 20 -H 'Accept: application/vnd.github+json' "$api/$1"
+}
+runs=$(github "workflows/production.yml/runs?branch=main&head_sha=$sha&per_page=10")
+readarray -t ids < <(jq -r --arg sha "$sha" --arg repo "$repository" '
+    .workflow_runs[]
+    | select(.head_sha == $sha and .head_branch == "main" and .head_repository.full_name == $repo
+        and (.event == "push" or .event == "workflow_dispatch"))
+    | .id' <<< "$runs")
+validated=false
+for id in "${ids[@]}"; do
+    [[ "$id" =~ ^[0-9]+$ ]] || exit 1
+    jobs=$(github "runs/$id/jobs?filter=latest")
+    if jq -e 'any(.jobs[]; .name == "Validate release" and .conclusion == "success")'         <<< "$jobs" >/dev/null; then
+        validated=true
+        break
+    fi
+done
+if ! "$validated"; then
+    printf 'Waiting for GitHub Actions validation of %s\n' "$sha"
+    exit 0
+fi
+
+release="$project/.releases/$sha"
+if [[ ! -d "$release" ]]; then
+    staging=$(mktemp -d "$project/.releases/.incoming.XXXXXX")
+    git --git-dir="$git_dir" archive "$sha" | tar -xf - -C "$staging"
+    chmod 755 "$staging"
+    mv -T "$staging" "$release"
+fi
+
+changed() {
+    [[ -z "$old_sha" ]] && return 0
+    local status=0
+    git --git-dir="$git_dir" diff --quiet "$old_sha" "$sha" -- "$@" || status=$?
+    [[ "$status" -le 1 ]] || exit "$status"
+    [[ "$status" == 1 ]]
+}
+
+baseline_web=alfrailexport-web
+baseline_backend=alfrailexport-backend
+web_image=$baseline_web
+backend_image=$baseline_backend
+if [[ -n "$old_sha" ]]; then
+    web_image=$(jq -er '.web_image' "$runtime/release.json")
+    backend_image=$(jq -er '.backend_image' "$runtime/release.json")
+fi
+
+services=()
+if changed Dockerfile .dockerignore docker/nginx.conf docker/nginx.production.conf package.json \
+    package-lock.json tsconfig.json vite.config.ts index.html src public compose.production.yaml; then
+    web_image="alfrailexport-web:$sha"
+    docker build --target frontend -t "$web_image" "$release"
+    services+=(web)
+fi
+if changed Dockerfile .dockerignore backend compose.production.yaml; then
+    backend_image="alfrailexport-backend:$sha"
+    docker build --target backend -t "$backend_image" "$release"
+    services+=(backend)
+fi
+
+compose() {
+    local directory=$1
+    shift
+    docker compose --env-file "$directory/release.env" -f "$directory/compose.production.yaml" "$@"
+}
+db() {
+    docker compose -p alfrailexport-studio -f "$supabase/docker-compose.yml" \
+        -f "$supabase/compose.publication.yaml" --env-file "$supabase/.env" "$@"
+}
+printf 'WEB_IMAGE=%s\nBACKEND_IMAGE=%s\n' "$web_image" "$backend_image" > "$release/release.env"
+chmod 644 "$release/release.env"
+compose "$release" config -q
+
+migration_files=("$release"/supabase/migrations/*.sql)
+if [[ -f "${migration_files[0]}" ]] && changed supabase/migrations; then
+    (cd "$release" && bash deploy/validate-migrations.sh)
+    backup=$(mktemp "$state/backups/$sha.XXXXXX.pgdump")
+    db exec -T db pg_dump -U postgres -d postgres --format=custom > "$backup"
+    db exec -T db pg_restore --list < "$backup" >/dev/null
+    printf 'Verified PostgreSQL backup: %s\n' "$backup"
+    (
+        export PGPASSWORD
+        PGPASSWORD=$(sed -n 's/^POSTGRES_PASSWORD=\([0-9a-fA-F]\{32\}\)$/\1/p' "$supabase/.env")
+        [[ "$PGPASSWORD" =~ ^[0-9a-fA-F]{32}$ ]]
+        docker run --rm --network alfrailexport-studio_default --env PGPASSWORD \
+            --mount "type=bind,src=$release/supabase,dst=/migration-source,readonly" \
+            --mount type=volume,src=alfrailexport-ci-npm,dst=/root/.npm \
+            --workdir /project node:24-bookworm-slim \
+            sh -ec '
+                cp -R /migration-source ./supabase
+                npm exec --yes --package=supabase@3.4.0 -- supabase db push \
+                    --db-url "postgresql://postgres@db:5432/postgres?sslmode=disable" --yes
+            '
+    )
+fi
+
+restore_app() {
+    local status=$?
+    if [[ "$status" -ne 0 ]]; then
+        printf 'Application verification failed for %s; restoring the preceding containers.\n' "$sha" >&2
+        if [[ -n "$old_sha" ]]; then
+            local old_release="$project/.releases/$old_sha"
+            compose "$old_release" up -d --wait --wait-timeout 100 --no-build || true
+        else
+            docker compose -f "$project/compose.yaml" -f "$project/compose.production.yaml" \
+                up -d --wait --wait-timeout 100 --no-build || true
+        fi
+    fi
+}
+trap restore_app EXIT
+if changed compose.production.yaml; then
+    compose "$release" up -d --wait --wait-timeout 100 --no-build
+elif (( ${#services[@]} )); then
+    compose "$release" up -d --wait --wait-timeout 100 --no-build --no-deps "${services[@]}"
+fi
+
+curl -fsS --connect-timeout 5 --max-time 10 "$site/" | grep -q '<title>Alfrail Export</title>'
+[[ $(curl -fsS --max-time 10 -o /dev/null -w '%{http_code}' "$site/api/health") == 204 ]]
+release_json=$(mktemp "$runtime/.release.XXXXXX")
+jq -n --arg sha "$sha" --arg web "$web_image" --arg backend "$backend_image" \
+    '{sha:$sha, web_image:$web, backend_image:$backend}' > "$release_json"
+chmod 644 "$release_json"
+mv -T "$release_json" "$runtime/release.json"
+trap - EXIT
+printf 'Production release verified: %s\n' "$sha"

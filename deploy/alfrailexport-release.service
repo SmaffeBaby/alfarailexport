@@ -1,0 +1,10 @@
+[Unit]
+Description=Deploy a validated Alfrail Export main commit
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/alfrailexport-release
+TimeoutStartSec=24min
+UMask=0027

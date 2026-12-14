@@ -1,0 +1,65 @@
+name: Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alfrailexport-production
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate release
+    if: github.repository == 'SmaffeBaby/alfarailexport' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Fetch and verify the release commit
+        env:
+          GH_SHA: ${{ github.sha }}
+        run: |
+          git init .
+          git fetch --depth 1 https://github.com/SmaffeBaby/alfarailexport.git "$GH_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GH_SHA"
+      - name: Validate deployment files
+        env:
+          WEB_IMAGE: alfrailexport-web:ci
+          BACKEND_IMAGE: alfrailexport-backend:ci
+        run: |
+          bash -n deploy/release.sh
+          docker compose -f compose.production.yaml config -q
+          bash deploy/validate-migrations.sh
+      - name: Build Web and Axum images
+        run: |
+          docker build --target frontend-development -t alfrailexport-typecheck:ci .
+          docker run --rm alfrailexport-typecheck:ci npm run typecheck
+          docker build --target frontend -t alfrailexport-web:ci .
+          docker build --target backend -t alfrailexport-backend:ci .
+
+  deploy:
+    name: Confirm production deployment
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Wait for the deployed commit and healthy API
+        env:
+          GH_SHA: ${{ github.sha }}
+        run: |
+          site=https://alfrailexport.app.devcheck.ru
+          for attempt in $(seq 1 100); do
+            deployed=$(curl -fsS --max-time 8 "$site/.well-known/alfrailexport-release.json" | jq -r '.sha' || true)
+            if [[ "$deployed" == "$GH_SHA" ]] && curl -fsS --max-time 8 "$site/api/health" >/dev/null; then
+              printf 'Deployed commit `%s`\n\n%s\n' "$GH_SHA" "$site" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 12
+          done
+          echo "Production did not confirm commit $GH_SHA. Check journalctl -u alfrailexport-release.service on the deployment server." >&2
+          exit 1
