@@ -1,10 +1,14 @@
 .work-type-page {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   background: #d0d0db;
   color: #2d2e32;
 }
 
 .work-type-page-content {
+  flex: 1;
+  width: 100%;
   max-width: 1920px;
   margin-inline: auto;
   padding: clamp(40px, 6vw, 115px) clamp(20px, 2.084vw, 40px) 72px;

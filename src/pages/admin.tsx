@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { headerImages, headerImageSrc } from '../assets/header'
 import { CompanyEditor, NewsEditor } from '../components/admin/company-news-editors'
+import { ContactsEditor, FooterEditor } from '../components/admin/contacts-footer-editors'
 import { GeographyEditor } from '../components/admin/geography-editor'
 import { HomeFeatureEditor } from '../components/admin/home-feature-editor'
 import { WagonAlbumEditor } from '../components/admin/wagon-album-editor'
@@ -295,6 +296,7 @@ export function Admin({ section }: { section?: AdminSection }) {
   const sectionNames = {
     services: 'Услуги', home: 'Первый экран', 'wagon-album': 'Альбом вагонов', geography: 'География деятельности',
     'work-types': 'Типы работ', quote: 'Расчет стоимости', company: 'О компании', news: 'Новости',
+    contacts: 'Контакты', footer: 'Футер',
   }
   const sectionName = section ? sectionNames[section] : 'Хедер'
   const editorKey = `${session.user.id}:${section ?? 'header'}`
@@ -324,6 +326,10 @@ export function Admin({ section }: { section?: AdminSection }) {
             aria-current={section === 'company' ? 'page' : undefined} className={sectionLink}>О компании</Link>
           <Link to="/admin" search={{ section: 'news' }} activeOptions={{ exact: true, includeSearch: true }}
             aria-current={section === 'news' ? 'page' : undefined} className={sectionLink}>Новости</Link>
+          <Link to="/admin" search={{ section: 'contacts' }} activeOptions={{ exact: true, includeSearch: true }}
+            aria-current={section === 'contacts' ? 'page' : undefined} className={sectionLink}>Контакты</Link>
+          <Link to="/admin" search={{ section: 'footer' }} activeOptions={{ exact: true, includeSearch: true }}
+            aria-current={section === 'footer' ? 'page' : undefined} className={sectionLink}>Футер</Link>
         </nav>
       </aside>
       <main className="min-w-0 p-5 md:p-8">
@@ -338,6 +344,8 @@ export function Admin({ section }: { section?: AdminSection }) {
         {section === 'quote' && <QuoteEditor key={editorKey} userId={session.user.id} />}
         {section === 'company' && <CompanyEditor key={editorKey} />}
         {section === 'news' && <NewsEditor key={editorKey} />}
+        {section === 'contacts' && <ContactsEditor key={editorKey} />}
+        {section === 'footer' && <FooterEditor key={editorKey} />}
         {(section === 'home' || section === 'services') && <HomeFeatureEditor key={editorKey} section={section} />}
         {!section && <HeaderEditor key={editorKey} />}
       </main>

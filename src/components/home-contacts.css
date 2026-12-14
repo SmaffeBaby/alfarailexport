@@ -31,11 +31,11 @@
   overflow-wrap: anywhere;
 }
 
-.home-contacts-address {
+.home-contacts .contact-address {
   margin-bottom: clamp(10px, .833vw, 16px);
 }
 
-.home-contacts-email {
+.home-contacts .contact-email {
   color: #ec2227;
 }
 

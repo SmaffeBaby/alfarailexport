@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
+import { SiteFooter } from '../components/site-footer'
 import { SiteHeader } from '../components/site-header'
 import { workTypesQuery } from '../queries/work-quote'
 import { defaultWorkTypes } from '../utils/work-quote'
@@ -40,6 +41,7 @@ export function WorkTypePage({ slug }: { slug: string }) {
           </>
         )}
       </main>
+      <SiteFooter homeAnchors />
     </div>
   )
 }

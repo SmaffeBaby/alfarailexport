@@ -3,6 +3,7 @@ import { HomeContacts } from '../components/home-contacts'
 import { HomeFeature } from '../components/home-feature'
 import { HomeGeography } from '../components/home-geography'
 import { HomeWorkQuote } from '../components/home-work-quote'
+import { SiteFooter } from '../components/site-footer'
 import { SiteHeader } from '../components/site-header'
 import { WagonAlbum } from '../components/wagon-album'
 import { WagonCategoryGrid } from '../components/wagon-category-grid'
@@ -39,6 +40,7 @@ export function HomePage() {
       <HomeWorkQuote />
       <HomeCompanyNews />
       <HomeContacts />
+      <SiteFooter />
     </div>
   )
 }
