@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { headerImages, headerImageSrc } from '../assets/header'
 import { headerQuery } from '../queries/header'
@@ -10,9 +10,45 @@ const [logoImage, searchImage, companyImage] = headerImages
 export function SiteHeader() {
   const { data } = useQuery(headerQuery)
   const header = data?.settings ?? defaultHeader
+  const headerRef = useRef<HTMLElement>(null)
+  const [hiddenOnScroll, setHiddenOnScroll] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
+
+  useEffect(() => {
+    const element = headerRef.current
+    if (!element) return
+
+    const root = document.documentElement
+    let headerHeight = 0
+    const updateHeaderHeight = () => {
+      headerHeight = element.offsetHeight
+      root.style.setProperty('--site-header-height', `${headerHeight}px`)
+    }
+    updateHeaderHeight()
+
+    const getScrollY = () => Math.max(0, Math.min(window.scrollY, root.scrollHeight - root.clientHeight))
+    let previousY = getScrollY()
+    const handleScroll = () => {
+      const currentY = getScrollY()
+      const delta = currentY - previousY
+      if (currentY > headerHeight && Math.abs(delta) < 6) return
+
+      setHiddenOnScroll(currentY > headerHeight && delta > 0)
+      previousY = currentY
+    }
+
+    const observer = new ResizeObserver(updateHeaderHeight)
+    observer.observe(element)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      observer.disconnect()
+      root.style.removeProperty('--site-header-height')
+    }
+  }, [])
 
   const links = [
     { id: 'services', label: header.servicesLabel, href: header.servicesHref, indicator: false },
@@ -25,7 +61,8 @@ export function SiteHeader() {
   const phoneHref = 'tel:' + header.phone.replace(/[^+\d]/g, '')
 
   return (
-    <header className="site-header" onKeyDown={(event) => {
+    <header ref={headerRef} className="site-header" data-scroll-hidden={hiddenOnScroll}
+      data-menu-open={menuOpen} data-search-open={searchOpen} onKeyDown={(event) => {
       if (event.key === 'Escape' && searchOpen) {
         setSearchOpen(false)
         document.getElementById('header-search-toggle')?.focus()
