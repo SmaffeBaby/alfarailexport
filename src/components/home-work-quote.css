@@ -1,4 +1,6 @@
 .home-work-quote {
+  --work-layout-width: 1920px;
+  --quote-bg: #2d2e32;
   background: #d0d0db;
 }
 
@@ -6,7 +8,7 @@
   --work-unit: min(1px, 100vw / 1920);
   display: grid;
   grid-template-columns: minmax(0, 970fr) minmax(0, 950fr);
-  max-width: 1920px;
+  max-width: var(--work-layout-width);
   margin-inline: auto;
 }
 
@@ -62,7 +64,6 @@
 }
 
 .home-quote {
-  --quote-bg: #2d2e32;
   --quote-corner: calc(150 * var(--work-unit));
   padding: clamp(46px, 4.948vw, 95px) clamp(26px, 5.208vw, 100px) clamp(36px, 4.219vw, 81px) clamp(26px, 4.688vw, 90px);
   background:
@@ -70,6 +71,12 @@
     linear-gradient(transparent var(--quote-corner), var(--quote-bg) var(--quote-corner));
   color: #fff;
   font-family: var(--site-text-font);
+}
+
+@media (min-width: 1920px) {
+  .home-work-quote {
+    background: linear-gradient(to right, #d0d0db calc(50% + var(--work-layout-width) / 2), var(--quote-bg) 0);
+  }
 }
 
 .home-quote h2 span {

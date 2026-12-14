@@ -1,0 +1,63 @@
+.carousel-controls {
+  display: flex;
+  flex: none;
+  gap: 20px;
+}
+
+.carousel-controls button {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.carousel-controls button::before {
+  position: absolute;
+  inset: -10px -8px;
+  content: '';
+}
+
+.carousel-controls button:disabled {
+  cursor: default;
+}
+
+.carousel-prev img[data-custom='false'] {
+  transform: scaleX(-1);
+}
+
+.carousel-next:disabled img,
+.carousel-prev:disabled img[data-custom='true'] {
+  opacity: .25;
+}
+
+.carousel-track {
+  display: grid;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.carousel-track[data-dragging='true'] {
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-track > li {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-track {
+    scroll-behavior: auto;
+  }
+}

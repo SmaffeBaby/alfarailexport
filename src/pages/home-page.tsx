@@ -1,3 +1,4 @@
+import { HomeCompanyNews } from '../components/home-company-news'
 import { HomeFeature } from '../components/home-feature'
 import { HomeGeography } from '../components/home-geography'
 import { HomeWorkQuote } from '../components/home-work-quote'
@@ -16,8 +17,6 @@ const stars = [
   { x: 654, y: 1193 },
   { x: 613, y: 1793 },
   { x: -70, y: 1817, anchor: 'left' },
-  { x: 40, y: 6854, anchor: 'left' },
-  { x: 847, y: 7089 },
 ]
 
 export function HomePage() {
@@ -37,6 +36,7 @@ export function HomePage() {
       <WagonCategoryGrid />
       <HomeGeography />
       <HomeWorkQuote />
+      <HomeCompanyNews />
     </div>
   )
 }

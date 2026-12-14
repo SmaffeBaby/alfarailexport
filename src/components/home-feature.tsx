@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { heroTitleArt, servicesTitleArt } from '../assets/home/display-art'
 import { graphicSource, homeGraphics, serviceIcons, type HomeGraphic } from '../assets/home'
-import { carouselStep, useCarouselDrag } from '../composables/use-carousel-drag'
 import { homeFeatureQuery } from '../queries/home-feature'
 import type { HomeFeatureSettings, HomeService } from '../types/home-feature'
 import { defaultHomeFeature } from '../utils/home-feature'
+import { Carousel } from './carousel'
 import { MetricNumber } from './metric-number'
 import './home-feature.css'
 
@@ -76,61 +76,20 @@ function ServiceCard({ service, graphics }: { service: HomeService; graphics: Gr
 }
 
 function ServicesSlider({ settings }: { settings: HomeFeatureSettings }) {
-  const track = useRef<HTMLUListElement>(null)
-  const drag = useCarouselDrag()
-  const [edges, setEdges] = useState({ start: true, end: settings.services.length === 0 })
-
-  function syncEdges() {
-    const list = track.current
-    if (!list) return
-    const start = list.scrollLeft <= 1
-    const end = list.scrollLeft >= list.scrollWidth - list.clientWidth - 1
-    setEdges((current) => current.start === start && current.end === end ? current : { start, end })
-  }
-
-  useEffect(() => {
-    const list = track.current
-    if (!list) return
-    const observer = new ResizeObserver(syncEdges)
-    observer.observe(list)
-    syncEdges()
-    return () => observer.disconnect()
-  }, [settings.services.length])
-
-  function scroll(direction: number) {
-    const list = track.current
-    if (list) list.scrollBy({ left: direction * carouselStep(list) })
-  }
-
-  const previous = settings.graphics.previous || edges.start
-    ? graphic(settings.graphics, 'previous') : homeGraphics.next
-
   return (
     <section className="home-feature-services" id="services" aria-labelledby="home-services-title">
-      <div className="home-feature-services-bar">
-        <h2 id="home-services-title">
-          {settings.servicesTitle === defaultHomeFeature.servicesTitle ? (
-            <>
-              <span className="sr-only">{settings.servicesTitle}</span>
-              <img src={servicesTitleArt.src} alt="" width={servicesTitleArt.width} height={servicesTitleArt.height} />
-            </>
-          ) : settings.servicesTitle}
-        </h2>
-        <div className="home-feature-controls">
-          <button type="button" aria-label="Предыдущая услуга" aria-controls="home-services-track"
-            disabled={edges.start} className="home-feature-prev" onClick={() => scroll(-1)}>
-            <img src={previous} alt="" width={24} height={24} data-custom={Boolean(settings.graphics.previous)} />
-          </button>
-          <button type="button" aria-label="Следующая услуга" aria-controls="home-services-track"
-            disabled={edges.end} className="home-feature-next" onClick={() => scroll(1)}>
-            <img src={graphic(settings.graphics, 'next')} alt="" width={24} height={24} />
-          </button>
-        </div>
-      </div>
-      <ul ref={track} id="home-services-track" className="home-feature-track" tabIndex={0}
-        aria-labelledby="home-services-title" onScroll={syncEdges} {...drag}>
+      <Carousel id="home-services" barClassName="home-feature-services-bar" trackClassName="home-feature-track"
+        previousLabel="Предыдущая услуга" nextLabel="Следующая услуга"
+        previousIcon={settings.graphics.previous ? graphic(settings.graphics, 'previous') : undefined}
+        nextIcon={graphic(settings.graphics, 'next')}
+        title={settings.servicesTitle === defaultHomeFeature.servicesTitle ? (
+          <>
+            <span className="sr-only">{settings.servicesTitle}</span>
+            <img src={servicesTitleArt.src} alt="" width={servicesTitleArt.width} height={servicesTitleArt.height} />
+          </>
+        ) : settings.servicesTitle}>
         {settings.services.map((service) => <ServiceCard key={service.id} service={service} graphics={settings.graphics} />)}
-      </ul>
+      </Carousel>
     </section>
   )
 }
