@@ -31,23 +31,41 @@ github() {
     curl -fsS --connect-timeout 5 --max-time 20 -H 'Accept: application/vnd.github+json' "$api/$1"
 }
 runs=$(github "workflows/production.yml/runs?branch=main&head_sha=$sha&per_page=10")
-readarray -t ids < <(jq -r --arg sha "$sha" --arg repo "$repository" '
+readarray -t runs_to_check < <(jq -r --arg sha "$sha" --arg repo "$repository" '
     .workflow_runs[]
     | select(.head_sha == $sha and .head_branch == "main" and .head_repository.full_name == $repo
         and (.event == "push" or .event == "workflow_dispatch"))
-    | .id' <<< "$runs")
-validated=false
-for id in "${ids[@]}"; do
-    [[ "$id" =~ ^[0-9]+$ ]] || exit 1
+    | [.id, .run_attempt] | @tsv' <<< "$runs")
+validated_run=
+for candidate in "${runs_to_check[@]}"; do
+    read -r id attempt <<< "$candidate"
+    [[ "$id" =~ ^[0-9]+$ && "$attempt" =~ ^[0-9]+$ ]] || exit 1
     jobs=$(github "runs/$id/jobs?filter=latest")
     if jq -e 'any(.jobs[]; .name == "Validate release" and .conclusion == "success")'         <<< "$jobs" >/dev/null; then
-        validated=true
+        validated_run="$sha $id $attempt"
         break
     fi
 done
-if ! "$validated"; then
+if [[ -z "$validated_run" ]]; then
     printf 'Waiting for GitHub Actions validation of %s\n' "$sha"
     exit 0
+fi
+attempt_file="$state/last-attempt"
+if [[ -f "$attempt_file" && "$(<"$attempt_file")" == "$validated_run" ]]; then
+    printf 'Release %s already attempted. Rerun its GitHub workflow to retry.\n' "$sha"
+    exit 0
+fi
+attempt_record=$(mktemp "$state/.attempt.XXXXXX")
+printf '%s\n' "$validated_run" > "$attempt_record"
+mv -T "$attempt_record" "$attempt_file"
+
+if [[ -n "$old_sha" ]]; then
+    migration_edits=$(git --git-dir="$git_dir" diff --name-only --diff-filter=DMRT "$old_sha" "$sha" \
+        -- ':(glob)supabase/migrations/*.sql')
+    if [[ -n "$migration_edits" ]]; then
+        printf 'Existing SQL migrations changed. Add a new migration instead:\n%s\n' "$migration_edits" >&2
+        exit 1
+    fi
 fi
 
 release="$project/.releases/$sha"
