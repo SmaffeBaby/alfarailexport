@@ -22,7 +22,7 @@ git --git-dir="$git_dir" fetch --no-tags "https://github.com/$repository.git"   
 sha=$(git --git-dir="$git_dir" rev-parse refs/heads/main)
 old_sha=
 if [[ -f "$runtime/release.json" ]]; then
-    old_sha=$(jq -er '.sha | select(test("^[a-f0-9]{40}$"))' "$runtime/release.json")
+    old_sha=$(jq -er 'if .sha == null then "" else .sha | select(test("^[a-f0-9]{40}$")) end' "$runtime/release.json")
 fi
 [[ "$sha" != "$old_sha" ]] || exit 0
 
@@ -31,16 +31,25 @@ github() {
     curl -fsS --connect-timeout 5 --max-time 20 -H 'Accept: application/vnd.github+json' "$api/$1"
 }
 runs=$(github "workflows/production.yml/runs?branch=main&head_sha=$sha&per_page=10")
+attempt_file="$state/last-attempt"
+last_attempt=
+if [[ -f "$attempt_file" ]]; then
+    last_attempt=$(<"$attempt_file")
+fi
 readarray -t runs_to_check < <(jq -r --arg sha "$sha" --arg repo "$repository" '
     .workflow_runs[]
     | select(.head_sha == $sha and .head_branch == "main" and .head_repository.full_name == $repo
-        and (.event == "push" or .event == "workflow_dispatch"))
+        and (.event == "push" or .event == "workflow_dispatch")
+        and (.status != "completed" or .conclusion == "success"))
     | [.id, .run_attempt] | @tsv' <<< "$runs")
 validated_run=
 for candidate in "${runs_to_check[@]}"; do
     read -r id attempt <<< "$candidate"
     [[ "$id" =~ ^[0-9]+$ && "$attempt" =~ ^[0-9]+$ ]] || exit 1
-    jobs=$(github "runs/$id/jobs?filter=latest")
+    if [[ "$last_attempt" == "$sha $id $attempt" ]]; then
+        exit 0
+    fi
+    jobs=$(github "runs/$id/attempts/$attempt/jobs")
     if jq -e 'any(.jobs[]; .name == "Validate release" and .conclusion == "success")'         <<< "$jobs" >/dev/null; then
         validated_run="$sha $id $attempt"
         break
@@ -50,11 +59,42 @@ if [[ -z "$validated_run" ]]; then
     printf 'Waiting for GitHub Actions validation of %s\n' "$sha"
     exit 0
 fi
-attempt_file="$state/last-attempt"
-if [[ -f "$attempt_file" && "$(<"$attempt_file")" == "$validated_run" ]]; then
-    printf 'Release %s already attempted. Rerun its GitHub workflow to retry.\n' "$sha"
-    exit 0
-fi
+read -r _ run_id run_attempt <<< "$validated_run"
+
+verify_started=false
+finish_release() {
+    local status=$?
+    trap - EXIT
+    if [[ "$status" -eq 0 ]]; then
+        return
+    fi
+    if [[ "$verify_started" == true ]]; then
+        printf 'Application verification failed for %s; restoring the preceding containers.\n' "$sha" >&2
+        if [[ -n "$old_sha" ]]; then
+            compose "$project/.releases/$old_sha" up -d --wait --wait-timeout 100 --no-build || true
+        else
+            docker compose -f "$project/compose.yaml" -f "$project/compose.production.yaml" \
+                up -d --wait --wait-timeout 100 --no-build || true
+        fi
+    fi
+
+    local source="$runtime/release.json"
+    local failure_json
+    if [[ ! -f "$source" ]]; then
+        source=/dev/null
+    fi
+    if failure_json=$(mktemp "$runtime/.release.XXXXXX") &&
+        jq -s --arg sha "$sha" --arg run_id "$run_id" --arg run_attempt "$run_attempt" \
+            '(first // {}) + {deployment_failure: {sha: $sha, run_id: $run_id, run_attempt: $run_attempt}}' \
+            "$source" > "$failure_json" &&
+        chmod 644 "$failure_json" && mv -T "$failure_json" "$runtime/release.json"; then
+        printf 'Reported failed deployment of %s to GitHub Actions.\n' "$sha" >&2
+    else
+        printf 'Could not publish deployment failure for %s.\n' "$sha" >&2
+    fi
+    exit "$status"
+}
+trap finish_release EXIT
 attempt_record=$(mktemp "$state/.attempt.XXXXXX")
 printf '%s\n' "$validated_run" > "$attempt_record"
 mv -T "$attempt_record" "$attempt_file"
@@ -148,20 +188,7 @@ if [[ -f "${migration_files[0]}" ]] && changed supabase/migrations; then
     )
 fi
 
-restore_app() {
-    local status=$?
-    if [[ "$status" -ne 0 ]]; then
-        printf 'Application verification failed for %s; restoring the preceding containers.\n' "$sha" >&2
-        if [[ -n "$old_sha" ]]; then
-            local old_release="$project/.releases/$old_sha"
-            compose "$old_release" up -d --wait --wait-timeout 100 --no-build || true
-        else
-            docker compose -f "$project/compose.yaml" -f "$project/compose.production.yaml" \
-                up -d --wait --wait-timeout 100 --no-build || true
-        fi
-    fi
-}
-trap restore_app EXIT
+verify_started=true
 if changed compose.production.yaml; then
     compose "$release" up -d --wait --wait-timeout 100 --no-build
 elif (( ${#services[@]} )); then

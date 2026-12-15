@@ -2,9 +2,9 @@
 Description=Check GitHub Actions for a validated Alfrail Export release
 
 [Timer]
-OnBootSec=2min
-OnUnitInactiveSec=2min
-AccuracySec=10s
+OnBootSec=75s
+OnUnitInactiveSec=75s
+AccuracySec=5s
 
 [Install]
 WantedBy=timers.target
