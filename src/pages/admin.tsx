@@ -2,20 +2,22 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { headerImages, headerImageSrc } from '../assets/header'
-import { CompanyEditor, NewsEditor } from '../components/admin/company-news-editors'
-import { ContactsEditor, FooterEditor } from '../components/admin/contacts-footer-editors'
-import { GeographyEditor } from '../components/admin/geography-editor'
-import { HomeFeatureEditor } from '../components/admin/home-feature-editor'
-import { WagonAlbumEditor } from '../components/admin/wagon-album-editor'
-import { QuoteEditor, WorkTypesEditor } from '../components/admin/work-quote-editors'
+import { CompanyEditor, NewsEditor } from '../components/admin/company-news-editors/company-news-editors'
+import { ContactsEditor, FooterEditor } from '../components/admin/contacts-footer-editors/contacts-footer-editors'
+import { GeographyEditor } from '../components/admin/geography-editor/geography-editor'
+import { HomeFeatureEditor } from '../components/admin/home-feature-editor/home-feature-editor'
+import { SvgSourceInput } from '../components/admin/svg-source-input/svg-source-input'
+import { WagonAlbumEditor } from '../components/admin/wagon-album-editor/wagon-album-editor'
+import { QuoteEditor, WorkTypesEditor } from '../components/admin/work-quote-editors/work-quote-editors'
 import { useSession } from '../composables/use-session'
-import { headerQuery } from '../queries/header'
+import { headerQuery, publicHeaderQuery } from '../queries/header'
+import { invalidatePublicMedia } from '../queries/public-media'
 import { saveHeader } from '../services/header'
 import { supabase } from '../services/supabase'
 import type { HeaderLink, HeaderRecord, HeaderSettings } from '../types/header'
 import type { AdminSection } from '../types/home-feature'
 import {
-  headerFields, headerLabelMaxLength, headerLinkMaxLength, isHeaderLink, isSvg, svgMaxBytes,
+  headerFields, headerLabelMaxLength, headerLinkMaxLength, isHeaderLink, isSvg, isSvgSource, svgMaxBytes,
 } from '../utils/header-settings'
 
 const inputClass = 'mt-1 w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-sm'
@@ -85,9 +87,10 @@ function HeaderForm({ initial }: { initial: HeaderRecord }) {
   const queryClient = useQueryClient()
   const save = useMutation({
     mutationFn: saveHeader,
-    onSuccess: (record) => {
+    onSuccess: async (record) => {
       queryClient.setQueryData(headerQuery.queryKey, record)
       setDraft(record)
+      await invalidatePublicMedia(queryClient, publicHeaderQuery.queryKey)
     },
     onError: (error) => setError(error.message),
   })
@@ -140,7 +143,7 @@ function HeaderForm({ initial }: { initial: HeaderRecord }) {
 
     for (const image of headerImages) {
       const source = settings[image.id].trim()
-      if (source && !isSvg(source)) {
+      if (source && !isSvgSource(source)) {
         setError(`Проверьте поле «${image.label}». Нужен корректный SVG размером до 64 КБ.`)
         return
       }
@@ -212,13 +215,13 @@ function HeaderForm({ initial }: { initial: HeaderRecord }) {
                 <div key={image.id} className="rounded-md border border-slate-200 p-4">
                   <div className="flex items-center justify-between gap-4">
                     <label className="text-sm font-medium" htmlFor={image.id}>{image.label}</label>
-                    {(!source || isSvg(source)) && (
+                    {(!source || isSvgSource(source)) && (
                       <img src={headerImageSrc(image, source)} alt="" className="max-h-12 max-w-36 object-contain"
                         width={image.width} height={image.height} />
                     )}
                   </div>
-                  <textarea id={image.id} rows={3} className={inputClass + ' resize-y font-mono'} spellCheck={false}
-                    value={draft.settings[image.id]} onChange={(event) => update(image.id, event.currentTarget.value)} />
+                  <SvgSourceInput id={image.id} className={inputClass + ' resize-y font-mono'}
+                    value={draft.settings[image.id]} onChange={(value) => update(image.id, value)} />
                   <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
                     <input type="file" accept=".svg,image/svg+xml" aria-label={`Загрузить SVG — ${image.label}`}
                       className="max-w-full file:mr-2 file:cursor-pointer file:rounded-md file:border file:border-slate-400 file:px-3 file:py-2"

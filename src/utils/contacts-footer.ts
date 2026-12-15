@@ -1,5 +1,5 @@
 import { defaultHomeFeature } from './home-feature'
-import { headerLabelMaxLength, headerLinkMaxLength, isHeaderLink, isSvg } from './header-settings'
+import { headerLabelMaxLength, headerLinkMaxLength, isHeaderLink, isSvgSource } from './header-settings'
 
 export const contactFields = {
   title: { label: 'Заголовок блока', limit: 80, type: 'text' },
@@ -127,6 +127,6 @@ export function readFooterSettings(value: unknown): FooterSettings {
   for (const field of footerFieldNames) settings[field] = readText(raw[field], footerFields[field].limit, defaults[field])
   for (const group of footerGroupNames) settings[group] = readFooterLinks(raw[group], defaults[group])
   for (const field of ['logoHref', 'developerHref'] as const) if (!isHeaderLink(settings[field])) settings[field] = ''
-  settings.logoSvg = typeof raw.logoSvg === 'string' && isSvg(raw.logoSvg) ? raw.logoSvg : ''
+  settings.logoSvg = typeof raw.logoSvg === 'string' && isSvgSource(raw.logoSvg) ? raw.logoSvg : ''
   return settings
 }

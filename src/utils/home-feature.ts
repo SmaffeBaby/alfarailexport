@@ -1,6 +1,6 @@
 import { homeGraphics, serviceIcons, type HomeGraphic } from '../assets/home'
 import type { HomeFeatureSettings, HomeService } from '../types/home-feature'
-import { isHeaderLink, isSvg } from './header-settings'
+import { isHeaderLink, isSvgSource } from './header-settings'
 
 const defaultServices: [HomeService['artwork'], string][] = [
   ['wagon', 'Перевозка грузов\nв крытых вагонах'],
@@ -50,7 +50,7 @@ function href(value: unknown, fallback = '') {
 
 function svg(value: unknown) {
   const clean = typeof value === 'string' ? value.trim() : ''
-  return clean && isSvg(clean) ? clean : ''
+  return clean && isSvgSource(clean) ? clean : ''
 }
 
 function readRows<T extends object>(

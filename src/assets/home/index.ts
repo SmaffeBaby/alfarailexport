@@ -23,6 +23,4 @@ export const homeGraphics = {
 
 export type HomeGraphic = keyof typeof homeGraphics
 
-export function graphicSource(svg: string, fallback = '') {
-  return svg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` : fallback
-}
+export { graphicSource } from '../../utils/graphic-source'

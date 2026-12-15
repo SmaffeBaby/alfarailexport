@@ -16,6 +16,7 @@ services:
       - ./src:/app/src
       - ./public:/app/public:ro
       - ./index.html:/app/index.html:ro
+      - ./vite.config.ts:/app/vite.config.ts:ro
     depends_on:
       backend:
         condition: service_healthy

@@ -1,4 +1,5 @@
 import type { HeaderImageField } from '../../types/header'
+import { graphicSource } from '../../utils/graphic-source'
 import logo from './logo.svg?no-inline'
 import search from './search.svg?no-inline'
 import chevron from './chevron.svg?no-inline'
@@ -12,6 +13,5 @@ export const headerImages = [
 ] as const satisfies readonly HeaderImage[]
 
 export function headerImageSrc(image: HeaderImage, source: string) {
-  // SVGs are loaded only as images, where the browser disables scripts and external resources.
-  return source ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}` : image.src
+  return graphicSource(source, image.src)
 }

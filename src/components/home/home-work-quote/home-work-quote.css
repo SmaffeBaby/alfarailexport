@@ -1,0 +1,191 @@
+.home-work-quote {
+  --work-layout-width: 1920px;
+  --quote-bg: #2d2e32;
+  background: #d0d0db;
+}
+
+.home-work-quote-inner {
+  --work-unit: min(1px, 100vw / 1920);
+  display: grid;
+  grid-template-columns: minmax(0, 970fr) minmax(0, 950fr);
+  max-width: var(--work-layout-width);
+  margin-inline: auto;
+}
+
+.work-types {
+  padding: 0 clamp(16px, 1.042vw, 20px) clamp(24px, 2.084vw, 40px) clamp(20px, 2.084vw, 40px);
+}
+
+.work-types h2,
+.home-quote h2 {
+  font: 700 clamp(25px, 2.604vw, 50px) / 1.22 var(--site-display-font);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.work-types h2 {
+  color: #000;
+}
+
+.work-types-list {
+  margin-top: clamp(36px, 3.646vw, 70px);
+}
+
+.work-types-list li + li {
+  border-top: 1px solid rgb(45 46 50 / 20%);
+}
+
+.work-types-list a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: max(64px, calc(156 * var(--work-unit)));
+  color: #2d2e32;
+  font: 700 clamp(16px, 1.563vw, 30px) / 1.2 var(--site-display-font);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  transition: color 300ms ease-out, padding 300ms ease-out;
+}
+
+.work-types-list a:is(:hover, :focus-visible) {
+  padding-inline: calc(20 * var(--work-unit));
+  color: #ec2227;
+}
+
+.work-types-list a img {
+  flex: none;
+  width: max(18px, calc(24 * var(--work-unit)));
+  height: auto;
+}
+
+.work-types-list a:is(:hover, :focus-visible) img {
+  filter: brightness(0) saturate(100%) invert(26%) sepia(96%) saturate(4745%) hue-rotate(346deg);
+}
+
+.home-quote {
+  --quote-corner: calc(150 * var(--work-unit));
+  padding: clamp(46px, 4.948vw, 95px) clamp(26px, 5.208vw, 100px) clamp(36px, 4.219vw, 81px) clamp(26px, 4.688vw, 90px);
+  background:
+    url('../../../assets/work-quote/quote-panel.svg') left top / 100% auto no-repeat,
+    linear-gradient(transparent var(--quote-corner), var(--quote-bg) var(--quote-corner));
+  color: #fff;
+  font-family: var(--site-text-font);
+}
+
+@media (min-width: 1920px) {
+  .home-work-quote {
+    background: linear-gradient(to right, #d0d0db calc(50% + var(--work-layout-width) / 2), var(--quote-bg) 0);
+  }
+}
+
+.home-quote h2 span {
+  display: block;
+  color: #ec2227;
+  white-space: pre-line;
+}
+
+.home-quote-description {
+  margin-block: calc(20 * var(--work-unit)) max(16px, calc(23 * var(--work-unit)));
+  color: #b7b7bb;
+  font: 600 clamp(14px, .938vw, 18px) / 1.15 var(--site-text-font);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.home-quote-form fieldset {
+  display: grid;
+  gap: max(14px, calc(23 * var(--work-unit)));
+  min-width: 0;
+}
+
+.home-quote-form input,
+.home-quote-form textarea {
+  display: block;
+  width: 100%;
+  padding: max(13px, calc(19 * var(--work-unit))) max(14px, calc(20 * var(--work-unit)));
+  border-radius: max(10px, calc(15 * var(--work-unit)));
+  background: #222326;
+  color: #fff;
+  font-size: clamp(16px, .938vw, 18px);
+  line-height: 1.2;
+  transition: background-color 300ms ease-out;
+}
+
+.home-quote-form input {
+  min-height: max(46px, calc(60 * var(--work-unit)));
+}
+
+.home-quote-form textarea {
+  min-height: max(130px, calc(200 * var(--work-unit)));
+  resize: vertical;
+}
+
+.home-quote-form :is(input, textarea)::placeholder {
+  color: #aaaab2;
+  opacity: 1;
+}
+
+.home-quote-form :is(input, textarea):is(:hover, :focus-visible) {
+  background: #1a1b1e;
+}
+
+.home-quote-form button {
+  justify-self: start;
+  min-height: max(42px, calc(50 * var(--work-unit)));
+  padding: 8px max(14px, calc(16 * var(--work-unit)));
+  border-radius: max(10px, calc(15 * var(--work-unit)));
+  background: #fff;
+  color: #221d37;
+  font-size: clamp(14px, .938vw, 18px);
+  cursor: pointer;
+  transition: background-color 300ms ease-out, color 300ms ease-out;
+}
+
+.home-quote-form button:is(:hover, :focus-visible) {
+  background: #ec2227;
+  color: #fff;
+}
+
+.home-quote-form button:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+
+.home-quote-form :focus-visible,
+.work-types-list a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.home-quote-error,
+.home-quote-status {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.home-quote-error { color: #ffc0c3; }
+.home-quote-status { color: #b7eccf; }
+.home-quote-status:empty { margin: 0; }
+
+@media (max-width: 780px) {
+  .home-work-quote-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-types-list {
+    margin-top: 24px;
+  }
+
+  .home-quote {
+    --quote-corner: 15vw;
+    padding-top: max(56px, 14vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-types-list a,
+  .home-quote-form :is(input, textarea, button) {
+    transition: none;
+  }
+}

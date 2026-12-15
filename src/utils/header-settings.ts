@@ -1,4 +1,5 @@
 import { headerImages } from '../assets/header'
+import { isStoredImage } from '../services/site-image-storage'
 import type { HeaderLink, HeaderSettings, HeaderTextSettings } from '../types/header'
 
 export const headerFields = [
@@ -61,6 +62,10 @@ export function isSvg(source: string) {
     && !document.getElementsByTagName('parsererror').length
 }
 
+export function isSvgSource(source: string) {
+  return isStoredImage(source) && source.endsWith('.svg') || isSvg(source)
+}
+
 export function readHeaderSettings(raw: unknown) {
   const values = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {}
   const settings = {} as HeaderTextSettings
@@ -73,7 +78,7 @@ export function readHeaderSettings(raw: unknown) {
   }
   for (const image of headerImages) {
     const value = values[image.id]
-    settings[image.id] = typeof value === 'string' && value && isSvg(value) ? value : ''
+    settings[image.id] = typeof value === 'string' && value && isSvgSource(value) ? value : ''
   }
 
   return { ...settings, additionalLinks: readAdditionalLinks(values.additionalLinks) }

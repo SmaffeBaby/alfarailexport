@@ -1,8 +1,10 @@
+import { isStoredImage } from '../services/site-image-storage'
+
 export const siteImageAccept = 'image/jpeg,image/png,image/webp'
 
 export function readSiteImage(value: unknown) {
-  return typeof value === 'string' && value.length <= 800_000
-    && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/u.test(value) ? value : ''
+  return typeof value === 'string' && (isStoredImage(value) && value.endsWith('.webp')
+    || value.length <= 800_000 && /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/u.test(value)) ? value : ''
 }
 
 export async function prepareSiteImage(file: File) {

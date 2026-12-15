@@ -21,6 +21,17 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: {
         '/api': DEV_API_URL,
+        '^/supabase/storage/v1/object/(public/)?site-images/': {
+          target: DEV_SUPABASE_URL,
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/supabase(?=\/|$)/, ''),
+          configure: (proxy) => {
+            proxy.on('proxyRes', (response) => {
+              response.headers['content-security-policy'] = 'sandbox'
+              response.headers['x-content-type-options'] = 'nosniff'
+            })
+          },
+        },
         '^/supabase/(auth|rest)/v1/': {
           target: DEV_SUPABASE_URL,
           changeOrigin: true,

@@ -1,6 +1,7 @@
 import type { GeographyRecord } from '../types/geography'
 import { defaultGeography } from '../utils/geography'
 import { readSiteImage } from '../utils/site-image'
+import { storeSiteImage } from './site-image-storage'
 import { supabase } from './supabase'
 
 const columns = 'revision, title, accent, description, map_image, map_alt, contact_name, contact_role, contact_phone, contact_email'
@@ -41,13 +42,14 @@ export async function fetchGeography(signal: AbortSignal): Promise<GeographyReco
 
 export async function saveGeography(geography: GeographyRecord): Promise<GeographyRecord> {
   if (!supabase) throw new Error('Подключение к Supabase не настроено.')
+  const mapImage = await storeSiteImage('home-geography', 'map', geography.mapImage)
   const { data, error } = await supabase.from('site_geography')
     .update({
       revision: geography.revision + 1,
       title: geography.title,
       accent: geography.accent,
       description: geography.description,
-      map_image: geography.mapImage,
+      map_image: mapImage,
       map_alt: geography.mapAlt,
       contact_name: geography.contactName,
       contact_role: geography.contactRole,

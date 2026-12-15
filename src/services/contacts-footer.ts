@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { storeSiteImage } from './site-image-storage'
 import {
   defaultContacts, defaultFooter, readContactsSettings, readFooterSettings, type ContactsRecord, type FooterRecord,
 } from '../utils/contacts-footer'
@@ -37,8 +38,9 @@ export async function fetchFooter(signal: AbortSignal): Promise<FooterRecord> {
 
 export async function saveFooter(record: FooterRecord): Promise<FooterRecord> {
   if (!supabase) throw new Error('Подключение к Supabase не настроено.')
+  const logoSvg = await storeSiteImage('site-footer', 'logo', record.settings.logoSvg)
   const { data, error } = await supabase.from('site_home_editorial')
-    .update({ footer_settings: record.settings, footer_revision: record.revision + 1 }).eq('id', 1)
+    .update({ footer_settings: { ...record.settings, logoSvg }, footer_revision: record.revision + 1 }).eq('id', 1)
     .eq('footer_revision', record.revision).select('footer_revision, footer_settings').maybeSingle()
   if (error) throw new Error('Не удалось сохранить футер.')
   if (!data) throw new Error('Настройки изменились в другой вкладке. Скопируйте свои правки и обновите страницу.')
