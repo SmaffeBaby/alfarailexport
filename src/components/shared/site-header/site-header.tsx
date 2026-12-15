@@ -8,11 +8,15 @@ import './site-header.css'
 
 const [logoImage, searchImage, companyImage] = headerImages
 
-export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
+export function SiteHeader({ homeAnchors = false, compactOnScroll = false }: {
+  homeAnchors?: boolean
+  compactOnScroll?: boolean
+}) {
   const { data } = useQuery(publicHeaderQuery)
   const header = data?.settings ?? defaultHeader
   const headerRef = useRef<HTMLElement>(null)
   const [hiddenOnScroll, setHiddenOnScroll] = useState(false)
+  const [compact, setCompact] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -34,6 +38,10 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
     let previousY = getScrollY()
     const handleScroll = () => {
       const currentY = getScrollY()
+      if (compactOnScroll) {
+        setCompact(currentY >= 64)
+        return
+      }
       const delta = currentY - previousY
       if (currentY > headerHeight && Math.abs(delta) < 6) return
 
@@ -43,6 +51,7 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
 
     const observer = new ResizeObserver(updateHeaderHeight)
     observer.observe(element)
+    if (compactOnScroll) handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
 
     return () => {
@@ -50,7 +59,7 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
       observer.disconnect()
       root.style.removeProperty('--site-header-height')
     }
-  }, [])
+  }, [compactOnScroll])
 
   const links = [
     { id: 'services', label: header.servicesLabel, href: header.servicesHref, indicator: false },
@@ -62,7 +71,8 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
   const results = links.filter(({ label }) => label.toLocaleLowerCase('ru').includes(search.trim().toLocaleLowerCase('ru')))
 
   return (
-    <header ref={headerRef} className="site-header" data-scroll-hidden={hiddenOnScroll}
+    <header ref={headerRef} className="site-header" data-scroll-hidden={!compactOnScroll && hiddenOnScroll}
+      data-compact-on-scroll={compactOnScroll} data-compact={compactOnScroll && compact}
       data-menu-open={menuOpen} data-search-open={searchOpen} onKeyDown={(event) => {
       if (event.key === 'Escape' && searchOpen) {
         setSearchOpen(false)

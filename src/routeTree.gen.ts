@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as WagonAlbumRouteImport } from './routes/wagon-album'
+import { Route as WagonAlbumWagonIdRouteImport } from './routes/wagon-album_.$wagonId'
 import { Route as WorkTypesSlugRouteImport } from './routes/work-types.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const WagonAlbumRoute = WagonAlbumRouteImport.update({
   path: '/wagon-album',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WagonAlbumWagonIdRoute = WagonAlbumWagonIdRouteImport.update({
+  id: '/wagon-album_/$wagonId',
+  path: '/wagon-album/$wagonId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WorkTypesSlugRoute = WorkTypesSlugRouteImport.update({
   id: '/work-types/$slug',
   path: '/work-types/$slug',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/wagon-album': typeof WagonAlbumRoute
+  '/wagon-album/$wagonId': typeof WagonAlbumWagonIdRoute
   '/work-types/$slug': typeof WorkTypesSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/wagon-album': typeof WagonAlbumRoute
+  '/wagon-album/$wagonId': typeof WagonAlbumWagonIdRoute
   '/work-types/$slug': typeof WorkTypesSlugRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,38 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/wagon-album': typeof WagonAlbumRoute
+  '/wagon-album_/$wagonId': typeof WagonAlbumWagonIdRoute
   '/work-types/$slug': typeof WorkTypesSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/wagon-album' | '/work-types/$slug'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/wagon-album'
+    | '/wagon-album/$wagonId'
+    | '/work-types/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/wagon-album' | '/work-types/$slug'
-  id: '__root__' | '/' | '/admin' | '/wagon-album' | '/work-types/$slug'
+  to:
+    | '/'
+    | '/admin'
+    | '/wagon-album'
+    | '/wagon-album/$wagonId'
+    | '/work-types/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/wagon-album'
+    | '/wagon-album_/$wagonId'
+    | '/work-types/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   WagonAlbumRoute: typeof WagonAlbumRoute
+  WagonAlbumWagonIdRoute: typeof WagonAlbumWagonIdRoute
   WorkTypesSlugRoute: typeof WorkTypesSlugRoute
 }
 
@@ -92,6 +118,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WagonAlbumRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wagon-album_/$wagonId': {
+      id: '/wagon-album_/$wagonId'
+      path: '/wagon-album/$wagonId'
+      fullPath: '/wagon-album/$wagonId'
+      preLoaderRoute: typeof WagonAlbumWagonIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/work-types/$slug': {
       id: '/work-types/$slug'
       path: '/work-types/$slug'
@@ -106,6 +139,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   WagonAlbumRoute: WagonAlbumRoute,
+  WagonAlbumWagonIdRoute: WagonAlbumWagonIdRoute,
   WorkTypesSlugRoute: WorkTypesSlugRoute,
 }
 export const routeTree = rootRouteImport
