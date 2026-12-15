@@ -6,6 +6,7 @@ import title from '../../../assets/wagon-album/title.png'
 import defaultPhoto from '../../../assets/wagon-album/wagon.png'
 import { publicWagonAlbumQuery } from '../../../queries/wagon-album'
 import { defaultWagonAlbum } from '../../../utils/wagon-album'
+import { wagonCategoryHref } from '../../../utils/wagon-catalog'
 import './wagon-album.css'
 
 export function WagonAlbum() {
@@ -14,22 +15,18 @@ export function WagonAlbum() {
     <section id="catalog" className="wagon-album" aria-labelledby="wagon-album-title">
       <div className="wagon-album-content">
         <h2 id="wagon-album-title">
-          <span className="sr-only">Альбом вагонов</span>
-          <img src={title} width={728} height={39} alt="" />
+          <a href="/wagon-album"><img src={title} width={728} height={39} alt="Альбом вагонов" /></a>
         </h2>
         {data.categories.length > 0 && (
           <ul className="wagon-album-categories">
-            {data.categories.map(({ id, label, href }) => {
-              const Tag = href ? 'a' : 'span'
-              return (
-                <li key={id}>
-                  <Tag className="wagon-album-category" href={href || undefined}>
-                    <span>{label}</span>
-                    <img src={arrow} width={24} height={24} alt="" />
-                  </Tag>
-                </li>
-              )
-            })}
+            {data.categories.map(({ id, label, href }) => (
+              <li key={id}>
+                <a className="wagon-album-category" href={href || wagonCategoryHref(id)}>
+                  <span>{label}</span>
+                  <img src={arrow} width={24} height={24} alt="" />
+                </a>
+              </li>
+            ))}
           </ul>
         )}
       </div>

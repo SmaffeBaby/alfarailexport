@@ -10,6 +10,7 @@ import type { WagonAlbumRecord, WagonCategory, WagonCategoryCardId } from '../..
 import { headerLinkMaxLength, isHeaderLink } from '../../../utils/header-settings'
 import { prepareSiteImage, siteImageAccept } from '../../../utils/site-image'
 import { wagonCategoryLimit, wagonLabelLimit } from '../../../utils/wagon-album'
+import { WagonCatalogEditor } from './wagon-catalog-editor'
 
 const inputClass = 'mt-1 w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-sm'
 const buttonClass = 'cursor-pointer rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 disabled:opacity-60'
@@ -180,7 +181,10 @@ function WagonAlbumForm({ initial }: { initial: WagonAlbumRecord }) {
 
 export function WagonAlbumEditor() {
   const album = useQuery(wagonAlbumQuery)
-  if (album.data) return <WagonAlbumForm initial={album.data} />
+  if (album.data) return <>
+    <WagonCatalogEditor categories={album.data.categories} />
+    <WagonAlbumForm initial={album.data} />
+  </>
   if (album.isPending) return <p role="status">Загружаем настройки…</p>
   return (
     <div>

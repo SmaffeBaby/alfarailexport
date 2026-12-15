@@ -7,6 +7,7 @@ import hoverArrow from '../../../assets/wagon-categories/hover-arrow.svg'
 import stripe from '../../../assets/wagon-categories/stripe.svg'
 import { publicWagonAlbumQuery } from '../../../queries/wagon-album'
 import { defaultWagonAlbum } from '../../../utils/wagon-album'
+import { wagonCategoryHref } from '../../../utils/wagon-catalog'
 import './wagon-category-grid.css'
 
 export function WagonCategoryGrid() {
@@ -19,13 +20,12 @@ export function WagonCategoryGrid() {
         {wagonCategoryCards.map((category) => {
           const { id, title, count, models, image } = category
           const href = data.categories.find((albumCategory) => albumCategory.id === id)?.href
-          const Card = href ? 'a' : 'div'
           const titleLines = 'titleLines' in category ? category.titleLines : [title]
           const modelNumbers = models.split(', ')
 
           return (
             <li key={id}>
-              <Card className="wagon-category-card" href={href || undefined}>
+              <a className="wagon-category-card" href={href || wagonCategoryHref(id)}>
                 <div className="wagon-category-card-visual">
                   <img className="wagon-category-card-circle" src={circle} width={440} height={440} alt="" />
                   <img className="wagon-category-card-photo" src={rasterImageSrc(data.categoryPhotos[id] || image)}
@@ -41,7 +41,7 @@ export function WagonCategoryGrid() {
                     </Fragment>
                   ))}
                 </p>
-              </Card>
+              </a>
             </li>
           )
         })}

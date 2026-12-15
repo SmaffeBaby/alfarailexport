@@ -4,6 +4,7 @@ import { contactsQuery, publicFooterQuery } from '../../../queries/contacts-foot
 import { publicHeaderQuery } from '../../../queries/header'
 import { defaultContacts, defaultFooter, type FooterLink } from '../../../utils/contacts-footer'
 import { defaultHeader } from '../../../utils/header-settings'
+import { wagonCatalogHref } from '../../../utils/wagon-catalog'
 import { ContactLinks } from '../contact-links/contact-links'
 import './site-footer.css'
 
@@ -14,9 +15,13 @@ function FooterLinks({ links, label, homeAnchors }: { links: FooterLink[]; label
   return (
     <nav aria-label={label}>
       <ul role="list">
-        {links.map(({ id, label, href }) => (
-          <li key={id}>{href ? <a href={homeAnchors && href.startsWith('#') ? `/${href}` : href}>{label}</a> : <span>{label}</span>}</li>
-        ))}
+        {links.map(({ id, label, href }) => {
+          const target = id === 'catalog' ? wagonCatalogHref(href) : href
+          return (
+            <li key={id}>{target ? <a href={homeAnchors && target.startsWith('#') ? `/${target}` : target}>{label}</a>
+              : <span>{label}</span>}</li>
+          )
+        })}
       </ul>
     </nav>
   )

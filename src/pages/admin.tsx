@@ -17,7 +17,7 @@ import { supabase } from '../services/supabase'
 import type { HeaderLink, HeaderRecord, HeaderSettings } from '../types/header'
 import type { AdminSection } from '../types/home-feature'
 import {
-  headerFields, headerLabelMaxLength, headerLinkMaxLength, isHeaderLink, isSvg, isSvgSource, svgMaxBytes,
+  defaultHeader, headerFields, headerLabelMaxLength, headerLinkMaxLength, isHeaderLink, isSvg, isSvgSource, svgMaxBytes,
 } from '../utils/header-settings'
 import './admin-sidebar.css'
 
@@ -78,6 +78,18 @@ function AdminSectionLinks({ items, activeSection }: {
         </li>
       ))}
     </ul>
+  )
+}
+
+function AdminSidebarLogo() {
+  const { data } = useQuery(headerQuery)
+  const { logoSvg, logoLabel } = data?.settings ?? defaultHeader
+  const [logo] = headerImages
+
+  return (
+    <div className="admin-sidebar__brand">
+      <img src={headerImageSrc(logo, logoSvg)} alt={logoLabel} width={logo.width} height={logo.height} />
+    </div>
   )
 }
 
@@ -374,6 +386,7 @@ export function Admin({ section }: { section?: AdminSection }) {
           </svg>
           На сайт
         </Link>
+        <AdminSidebarLogo />
         <nav className="admin-sidebar__nav" aria-label="Разделы админки">
           <details open={isHomeSection} data-active={isHomeSection || undefined}>
             <summary className="admin-sidebar__heading">

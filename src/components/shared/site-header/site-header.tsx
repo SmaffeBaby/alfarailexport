@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { headerImages, headerImageSrc } from '../../../assets/header'
 import { publicHeaderQuery } from '../../../queries/header'
 import { defaultHeader, headerPhoneHref } from '../../../utils/header-settings'
+import { wagonCatalogHref } from '../../../utils/wagon-catalog'
 import './site-header.css'
 
 const [logoImage, searchImage, companyImage] = headerImages
@@ -53,7 +54,7 @@ export function SiteHeader({ homeAnchors = false }: { homeAnchors?: boolean }) {
 
   const links = [
     { id: 'services', label: header.servicesLabel, href: header.servicesHref, indicator: false },
-    { id: 'catalog', label: header.catalogLabel, href: header.catalogHref, indicator: false },
+    { id: 'catalog', label: header.catalogLabel, href: wagonCatalogHref(header.catalogHref), indicator: false },
     { id: 'company', label: header.companyLabel, href: header.companyHref, indicator: true },
     { id: 'contacts', label: header.contactsLabel, href: header.contactsHref, indicator: false },
     ...header.additionalLinks.map((link) => ({ ...link, indicator: false })),
