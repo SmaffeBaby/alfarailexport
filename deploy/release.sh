@@ -94,10 +94,16 @@ if [[ -n "$old_sha" ]]; then
 fi
 
 services=()
+publishable_key=$(sed -n 's/^SUPABASE_PUBLISHABLE_KEY=\(sb_publishable_[A-Za-z0-9_-]\{1,\}\)$/\1/p' "$supabase/.env")
+if [[ ! "$publishable_key" =~ ^sb_publishable_[A-Za-z0-9_-]+$ ]]; then
+    printf 'Missing or invalid SUPABASE_PUBLISHABLE_KEY in the production Supabase config.\n' >&2
+    exit 1
+fi
 if changed Dockerfile .dockerignore docker/nginx.conf docker/nginx.production.conf package.json \
     package-lock.json tsconfig.json vite.config.ts index.html src public compose.production.yaml; then
     web_image="alfrailexport-web:$sha"
-    docker build --target frontend -t "$web_image" "$release"
+    VITE_SUPABASE_PUBLISHABLE_KEY="$publishable_key" docker build --target frontend \
+        --build-arg VITE_SUPABASE_PUBLISHABLE_KEY -t "$web_image" "$release"
     services+=(web)
 fi
 if changed Dockerfile .dockerignore backend compose.production.yaml; then
@@ -164,6 +170,10 @@ fi
 
 curl -fsS --connect-timeout 5 --max-time 10 "$site/" | grep -q '<title>Alfrail Export</title>'
 [[ $(curl -fsS --max-time 10 -o /dev/null -w '%{http_code}' "$site/api/health") == 204 ]]
+curl -fsS --max-time 10 -H "apikey: $publishable_key" "$site/supabase/auth/v1/settings" |
+    jq -e 'type == "object" and has("external")' >/dev/null
+curl -fsS --max-time 10 -H "apikey: $publishable_key" "$site/supabase/rest/v1/site_header?select=id&limit=1" |
+    jq -e 'type == "array"' >/dev/null
 release_json=$(mktemp "$runtime/.release.XXXXXX")
 jq -n --arg sha "$sha" --arg web "$web_image" --arg backend "$backend_image" \
     '{sha:$sha, web_image:$web, backend_image:$backend}' > "$release_json"
