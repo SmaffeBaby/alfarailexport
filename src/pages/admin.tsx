@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { headerImages, headerImageSrc } from '../assets/header'
@@ -19,10 +19,67 @@ import type { AdminSection } from '../types/home-feature'
 import {
   headerFields, headerLabelMaxLength, headerLinkMaxLength, isHeaderLink, isSvg, isSvgSource, svgMaxBytes,
 } from '../utils/header-settings'
+import './admin-sidebar.css'
 
 const inputClass = 'mt-1 w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-sm'
 const buttonClass = 'cursor-pointer rounded-md bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-700 disabled:cursor-default disabled:opacity-60'
 const secondaryButtonClass = 'cursor-pointer rounded-md border border-slate-400 px-3 py-2 hover:bg-slate-100 disabled:cursor-default disabled:opacity-60'
+
+const sectionNames = {
+  header: 'Хедер',
+  home: 'Первый экран',
+  services: 'Услуги',
+  'wagon-album': 'Альбом вагонов',
+  geography: 'География деятельности',
+  'work-types': 'Типы работ',
+  quote: 'Расчет стоимости',
+  company: 'О компании',
+  news: 'Новости',
+  contacts: 'Контакты',
+  footer: 'Футер',
+} satisfies Record<AdminSection | 'header', string>
+
+const homeSections = [
+  'home', 'services', 'wagon-album', 'geography', 'work-types', 'quote', 'company', 'news', 'contacts',
+] as const satisfies readonly AdminSection[]
+
+const sectionIcons = {
+  header: 'M3 5h18v14H3z M3 9h18',
+  home: 'm3 10 9-7 9 7v10H3z M9 20v-6h6v6',
+  services: 'M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M10 12v2h4v-2',
+  'wagon-album': 'M3 6h13v11H3z M16 9h3l2 4v4h-5 M5 19h2m10 0h2',
+  geography: 'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  'work-types': 'M15 5a5 5 0 0 0-6 6l-5 5a2.8 2.8 0 0 0 4 4l5-5a5 5 0 0 0 6-6l-3 3-3-3z',
+  quote: 'M5 3h14v18H5z M8 7h8 M8 11h1m6 0h1m-8 3h1m6 0h1m-8 3h1m6 0h1',
+  company: 'M4 21V7l8-4v18 M12 9h8v12 M2 21h20 M7 9h1m-1 4h1m-1 4h1m7-4h2m-2 4h2',
+  news: 'M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5',
+  contacts: 'M3 5h18v14H3z m0 1 9 7 9-7',
+  footer: 'M3 5h18v14H3z M3 15h18',
+} satisfies Record<keyof typeof sectionNames, string>
+
+function AdminSectionLinks({ items, activeSection }: {
+  items: readonly (keyof typeof sectionNames)[]
+  activeSection: keyof typeof sectionNames
+}) {
+  return (
+    <ul className="admin-sidebar__tree">
+      {items.map((item) => (
+        <li key={item}>
+          <Link to="/admin" search={{ section: item === 'header' ? undefined : item }}
+            activeOptions={{ exact: true, explicitUndefined: true, includeSearch: true }}
+            aria-current={activeSection === item ? 'page' : undefined}
+            className="admin-sidebar__item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={sectionIcons[item]} />
+            </svg>
+            {sectionNames[item]}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 function AdminCard({ children }: { children: ReactNode }) {
   return (
@@ -267,6 +324,11 @@ export function Admin({ section }: { section?: AdminSection }) {
   const session = useSession()
   const [signOutError, setSignOutError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
+  const editorPane = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    editorPane.current?.scrollTo(0, 0)
+  }, [section])
 
   async function signOut() {
     setSigningOut(true)
@@ -285,62 +347,63 @@ export function Admin({ section }: { section?: AdminSection }) {
   if (session === undefined) return <AdminCard><p role="status">Проверяем вход…</p></AdminCard>
   if (!session) return <Login />
 
-  const signOutButton = (
-    <button className={secondaryButtonClass} type="button" disabled={signingOut} onClick={() => void signOut()}>
-      {signingOut ? 'Выходим…' : 'Выйти'}
-    </button>
-  )
-  const signOutFeedback = signOutError && <p role="alert" className="text-red-700">{signOutError}</p>
-
   if (session.user.app_metadata.role !== 'admin') {
-    return <AdminCard><p className="mb-4">У этой учётной записи нет доступа к админке.</p>{signOutButton}{signOutFeedback}</AdminCard>
+    return (
+      <AdminCard>
+        <p className="mb-4">У этой учётной записи нет доступа к админке.</p>
+        <button className={secondaryButtonClass} type="button" disabled={signingOut} onClick={() => void signOut()}>
+          {signingOut ? 'Выходим…' : 'Выйти'}
+        </button>
+        {signOutError && <p role="alert" className="text-red-700">{signOutError}</p>}
+      </AdminCard>
+    )
   }
 
-  const sectionNames = {
-    services: 'Услуги', home: 'Первый экран', 'wagon-album': 'Альбом вагонов', geography: 'География деятельности',
-    'work-types': 'Типы работ', quote: 'Расчет стоимости', company: 'О компании', news: 'Новости',
-    contacts: 'Контакты', footer: 'Футер',
-  }
-  const sectionName = section ? sectionNames[section] : 'Хедер'
+  const activeSection = section ?? 'header'
+  const isHomeSection = homeSections.some((item) => activeSection === item)
+  const sectionName = sectionNames[activeSection]
   const editorKey = `${session.user.id}:${section ?? 'header'}`
-  const sectionLink = 'block rounded-md px-3 py-2 hover:bg-slate-100 aria-[current=page]:bg-slate-200'
 
   return (
-    <div className="min-h-dvh bg-white md:grid md:grid-cols-[230px_minmax(0,1fr)]">
-      <aside className="border-b border-slate-200 bg-slate-50 p-5 md:border-r md:border-b-0">
-        <Link to="/" className="text-sm underline">На сайт</Link>
-        <nav className="mt-6" aria-label="Разделы админки">
-          <h2 className="mb-2 font-semibold">Элементы</h2>
-          <Link to="/admin" search={{}} activeOptions={{ exact: true, explicitUndefined: true, includeSearch: true }}
-            aria-current={section ? undefined : 'page'} className={sectionLink}>Хедер</Link>
-          <Link to="/admin" search={{ section: 'home' }} activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={section === 'home' ? 'page' : undefined} className={sectionLink}>Первый экран</Link>
-          <Link to="/admin" search={{ section: 'services' }} activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={section === 'services' ? 'page' : undefined} className={sectionLink}>Услуги</Link>
-          <Link to="/admin" search={{ section: 'wagon-album' }} activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={section === 'wagon-album' ? 'page' : undefined} className={sectionLink}>Альбом вагонов</Link>
-          <Link to="/admin" search={{ section: 'geography' }} activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={section === 'geography' ? 'page' : undefined} className={sectionLink}>География деятельности</Link>
-          <Link to="/admin" search={{ section: 'work-types' }} activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={section === 'work-types' ? 'page' : undefined} className={sectionLink}>Типы работ</Link>
-          <Link to="/admin" search={{ section: 'quote' }} activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={section === 'quote' ? 'page' : undefined} className={sectionLink}>Расчет стоимости</Link>
-          <Link to="/admin" search={{ section: 'company' }} activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={section === 'company' ? 'page' : undefined} className={sectionLink}>О компании</Link>
-          <Link to="/admin" search={{ section: 'news' }} activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={section === 'news' ? 'page' : undefined} className={sectionLink}>Новости</Link>
-          <Link to="/admin" search={{ section: 'contacts' }} activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={section === 'contacts' ? 'page' : undefined} className={sectionLink}>Контакты</Link>
-          <Link to="/admin" search={{ section: 'footer' }} activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={section === 'footer' ? 'page' : undefined} className={sectionLink}>Футер</Link>
+    <div className="admin-layout">
+      <aside className="admin-sidebar">
+        <Link to="/" className="admin-sidebar__button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m10 5-7 7 7 7M3 12h18" />
+          </svg>
+          На сайт
+        </Link>
+        <nav className="admin-sidebar__nav" aria-label="Разделы админки">
+          <details open={isHomeSection} data-active={isHomeSection || undefined}>
+            <summary className="admin-sidebar__heading">
+              Главная страница
+              <span className="admin-sidebar__chevron" aria-hidden="true" />
+            </summary>
+            <AdminSectionLinks items={homeSections} activeSection={activeSection} />
+          </details>
+          <details open={!isHomeSection} data-active={!isHomeSection || undefined}>
+            <summary className="admin-sidebar__heading">
+              Общие элементы
+              <span className="admin-sidebar__chevron" aria-hidden="true" />
+            </summary>
+            <AdminSectionLinks items={['header', 'footer']} activeSection={activeSection} />
+          </details>
         </nav>
-      </aside>
-      <main className="min-w-0 p-5 md:p-8">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold">{sectionName}</h1>
-          {signOutButton}
+        <div className="admin-sidebar__footer">
+          {signOutError && <p role="alert" className="mb-2 text-sm text-red-300">{signOutError}</p>}
+          <button className="admin-sidebar__button" type="button" disabled={signingOut} onClick={() => void signOut()}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M10 4H4v16h6 M9 12h11m-4-4 4 4-4 4" />
+            </svg>
+            {signingOut ? 'Выходим…' : 'Выйти'}
+          </button>
         </div>
-        {signOutFeedback}
+      </aside>
+      <main ref={editorPane} tabIndex={0} aria-labelledby="admin-editor-title"
+        className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-5 md:p-8">
+        <h1 id="admin-editor-title" className="mb-5 text-2xl font-semibold">{sectionName}</h1>
         {section === 'wagon-album' && <WagonAlbumEditor key={editorKey} />}
         {section === 'geography' && <GeographyEditor key={editorKey} />}
         {section === 'work-types' && <WorkTypesEditor key={editorKey} />}
