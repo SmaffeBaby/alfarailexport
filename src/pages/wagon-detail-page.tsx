@@ -10,7 +10,7 @@ import { publicWagonAlbumQuery } from '../queries/wagon-album'
 import { wagonCatalogQuery } from '../services/wagon-catalog'
 import type { Wagon } from '../types/wagon-catalog'
 import { defaultHeader } from '../utils/header-settings'
-import { catalogCategoryLabels } from '../utils/wagon-catalog'
+import { catalogCategoryLabels, hasWagonSpecValue } from '../utils/wagon-catalog'
 import {
   isWagonDetailExample, relatedWagonLabel, wagonDetailExampleDescription, wagonGallery, wagonSpecifications,
 } from '../utils/wagon-detail'
@@ -63,7 +63,7 @@ function WagonDetails({ wagon, wagons }: { wagon: Wagon; wagons: Wagon[] }) {
   const related = wagons.filter(({ id, category }) => id !== wagon.id && category === wagon.category)
   const relatedLabel = relatedWagonLabel(wagon.category)
   const example = isWagonDetailExample(wagon)
-  const description = example ? [...wagonDetailExampleDescription, wagon.notes].filter(Boolean) : [wagon.notes].filter(Boolean)
+  const description = [...(example ? wagonDetailExampleDescription : []), wagon.notes].filter(hasWagonSpecValue)
 
   return (
     <main className="wagon-detail-main">
@@ -74,7 +74,7 @@ function WagonDetails({ wagon, wagons }: { wagon: Wagon; wagons: Wagon[] }) {
           <h1>Вагон {wagon.model}</h1>
           {example ? <p className="wagon-detail-intro">Крытый вагон — тип грузового вагона, закрытый со всех сторон.
             Предназначен для обеспечения сохранности перевозимого груза в неблагоприятных метеоусловиях, защиты
-            от кражи и механических повреждений.</p> : wagon.purpose && <p className="wagon-detail-intro">{wagon.purpose}</p>}
+            от кражи и механических повреждений.</p> : hasWagonSpecValue(wagon.purpose) && <p className="wagon-detail-intro">{wagon.purpose}</p>}
           <div className="wagon-detail-actions">
             <a className="wagon-detail-request" href={requestHref.startsWith('#') ? `/${requestHref}` : requestHref}>
               {requestLabel}
@@ -88,8 +88,7 @@ function WagonDetails({ wagon, wagons }: { wagon: Wagon; wagons: Wagon[] }) {
                 <div key={label}>
                   <dt>{label}</dt>
                   <dd>{label === 'Категория' ?
-                    <Link to="/wagon-album" search={{ category: wagon.category }}>{category}</Link> :
-                    value === '' || value === null ? '—' : value}</dd>
+                    <Link to="/wagon-album" search={{ category: wagon.category }}>{value}</Link> : value}</dd>
                 </div>
               ))}
             </dl>

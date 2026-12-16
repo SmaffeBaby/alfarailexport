@@ -1,7 +1,7 @@
 import diagram from '../assets/wagon-detail/diagram.png'
 import photo from '../assets/wagon-detail/photo.png'
 import type { Wagon } from '../types/wagon-catalog'
-import { wagonPhoto } from './wagon-catalog'
+import { hasWagonSpecValue, wagonDoorSpec, wagonPhoto } from './wagon-catalog'
 
 const categoryPlurals: Record<string, string> = {
   'open-wagon': 'полувагоны',
@@ -36,7 +36,6 @@ export function wagonGallery(wagon: Wagon): WagonImage[] {
 }
 
 export function wagonSpecifications(wagon: Wagon, category: string) {
-  const door = wagon.door_width || wagon.door_height ? `${wagon.door_width ?? '—'} × ${wagon.door_height ?? '—'}` : null
   const example = isWagonDetailExample(wagon)
   const project: [string, string][] = example ? [
     ['Номер проекта', '7038.00.000'],
@@ -67,20 +66,19 @@ export function wagonSpecifications(wagon: Wagon, category: string) {
     ['Внутренняя ширина кузова по раме, мм', wagon.body_width],
     ['Внутренняя ширина кузова по гофрам, мм', 2768],
     ['Внутренняя длина кузова, мм', wagon.body_length],
-    ['Размер дверного проёма в свету, мм', door],
+    wagonDoorSpec(wagon, 'Размер дверного проёма в свету, мм'),
     ['Площадь пола, м²', '48,8'],
     ['Год постановки на серийное производство', wagon.year],
-    ['Год снятия с серийного производства', '—'],
     ['Возможность установки буферов', 'нет'],
     ['Срок службы, лет', 32],
   )
   else specs.push(
-    ['Дверной проём (Ш×В), мм', door],
+    wagonDoorSpec(wagon),
     ['Длина кузова, мм', wagon.body_length],
     ['Ширина кузова, мм', wagon.body_width],
     ['Год НП', wagon.year],
   )
-  return specs
+  return specs.filter(([, value]) => hasWagonSpecValue(value))
 }
 
 export const wagonDetailExampleDescription = [

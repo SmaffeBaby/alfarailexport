@@ -39,8 +39,18 @@
 }
 
 .site-footer-contacts .contact-address {
-  max-inline-size: 15rem;
+  max-inline-size: min(100%, 15rem);
   margin-bottom: clamp(8px, .833vw, 16px);
+}
+
+.site-footer-contacts .contact-address-part {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: top;
+}
+
+.site-footer-contacts .contact-address-house {
+  white-space: nowrap;
 }
 
 .site-footer :is(.contact-email, .site-footer-credit span, .site-footer-credit a) {
@@ -85,4 +95,11 @@
 @media (max-width: 560px) {
   .site-footer-contacts .contact-links { justify-items: start; text-align: left; }
   .site-footer-credit { margin-inline-start: 0; }
+}
+
+@media (max-width: 420px) {
+  .site-footer-contacts {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }

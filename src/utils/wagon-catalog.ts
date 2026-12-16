@@ -15,6 +15,17 @@ export const wagonNumberFields = {
 
 export const wagonNumberKeys = Object.keys(wagonNumberFields) as WagonNumberField[]
 
+export function hasWagonSpecValue(value: string | number | null): boolean {
+  return value !== null && (typeof value !== 'string' || !/^[-–—]?$/u.test(value.trim()))
+}
+
+export function wagonDoorSpec(wagon: Wagon, label = 'Дверной проём (Ш×В), мм'): [string, string | number | null] {
+  const { door_width: width, door_height: height } = wagon
+  if (width !== null && height !== null) return [label, `${width} × ${height}`]
+  if (width !== null) return ['Ширина дверного проёма, мм', width]
+  return ['Высота дверного проёма, мм', height]
+}
+
 export const catalogCategoryLabels = new Map([
   ...defaultWagonAlbum.categories.map(({ id, label }) => [id, label] as const),
   ['grain-wagon', 'Зерновоз'],

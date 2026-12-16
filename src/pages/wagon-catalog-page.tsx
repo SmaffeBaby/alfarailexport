@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SiteFooter } from '../components/shared/site-footer/site-footer'
 import { SiteHeader } from '../components/shared/site-header/site-header'
@@ -30,7 +30,20 @@ export function WagonCatalogPage({ initialCategory }: { initialCategory?: string
   const [pagination, setPagination] = useState({ page: 1, through: 1 })
   const [filtersOpen, setFiltersOpen] = useState(false)
   const filtersToggle = useRef<HTMLButtonElement>(null)
+  const heading = useRef<HTMLDivElement>(null)
   const results = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const element = heading.current
+    const main = element?.parentElement
+    if (!element || !main) return
+
+    const measure = () => main.style.setProperty('--catalog-heading-height', `${element.offsetHeight}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     const previousTitle = document.title
@@ -69,7 +82,10 @@ export function WagonCatalogPage({ initialCategory }: { initialCategory?: string
 
   function resetPage() {
     setPagination({ page: 1, through: 1 })
-    results.current?.scrollTo({ top: 0 })
+    if (results.current && heading.current &&
+      results.current.getBoundingClientRect().top < heading.current.getBoundingClientRect().bottom) {
+      results.current.scrollIntoView({ block: 'start' })
+    }
   }
 
   function resetFilters() {
@@ -86,7 +102,7 @@ export function WagonCatalogPage({ initialCategory }: { initialCategory?: string
       <div className="wagon-catalog-screen">
         <SiteHeader homeAnchors />
         <main className="wagon-catalog-main">
-          <div className="wagon-catalog-heading">
+          <div className="wagon-catalog-heading" ref={heading}>
             <div>
               <h1>Альбом вагонов</h1>
               {query.data && <p className="wagon-catalog-count" role="status">{filtered.length} {wagonNoun}</p>}
@@ -95,7 +111,10 @@ export function WagonCatalogPage({ initialCategory }: { initialCategory?: string
               <WagonSort value={sort} onChange={(value) => { setSort(value); resetPage() }} />
               <button type="button" ref={filtersToggle} className="wagon-catalog-filters-toggle"
                 aria-expanded={filtersOpen} aria-controls="wagon-catalog-filters"
-                onClick={() => setFiltersOpen((open) => !open)}>
+                onClick={() => {
+                  if (!filtersOpen) heading.current?.parentElement?.scrollIntoView({ block: 'start' })
+                  setFiltersOpen(!filtersOpen)
+                }}>
                 {filtersOpen ? 'Скрыть фильтры' : 'Фильтры'}
               </button>
             </div>
@@ -134,11 +153,14 @@ export function WagonCatalogPage({ initialCategory }: { initialCategory?: string
               <ul className="wagon-catalog-cards" role="list">
                 {visible.map((wagon) => <li key={wagon.id}><WagonCard wagon={wagon} /></li>)}
               </ul>
-              <WagonPagination page={page} pageCount={pageCount} shownThrough={shownThrough} onPage={(value) => {
+              <WagonPagination pageCount={pageCount} shownThrough={shownThrough} onPage={(value) => {
                 setPagination({ page: value, through: value })
                 results.current?.focus({ preventScroll: true })
-                results.current?.scrollTo({ top: 0 })
-              }} onMore={() => setPagination({ page, through: shownThrough + 1 })} />
+                results.current?.scrollIntoView({ block: 'start' })
+              }} onMore={() => setPagination((current) => ({
+                ...current,
+                through: Math.min(current.through + 1, pageCount),
+              }))} />
             </div>
           </div>
         </main>

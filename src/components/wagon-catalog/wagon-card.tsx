@@ -1,26 +1,28 @@
 import { Link } from '@tanstack/react-router'
 import type { Wagon } from '../../types/wagon-catalog'
-import { wagonPhoto } from '../../utils/wagon-catalog'
+import { hasWagonSpecValue, wagonDoorSpec, wagonPhoto } from '../../utils/wagon-catalog'
 
 export function wagonCardSpecs(wagon: Wagon) {
-  const { purpose, capacity, volume, door_width, door_height, body_length, body_width, manufacturer, year, notes } = wagon
-  const door = door_width || door_height ? `${door_width ?? '—'}×${door_height ?? '—'}` : null
-  return [
+  const { purpose, capacity, volume, body_length, body_width, manufacturer, year, notes } = wagon
+  const remarks = [notes, wagon.is_example ? 'Пример из макета' : ''].filter(hasWagonSpecValue)
+  const specs = [
     ['Назначение', purpose],
     ['Г/П, тн', capacity],
     ['Объём кузова, м³', volume],
-    ['Дверной проём (Ш×В), мм', door],
+    wagonDoorSpec(wagon),
     ['Длина кузова, мм', body_length],
     ['Ширина кузова, мм', body_width],
     ['Изготовитель', manufacturer],
     ['Год НП', year],
-    ['Примечание', [notes, wagon.is_example && 'Пример из макета'].filter(Boolean).join(' · ')],
+    ['Примечание', remarks.join(' · ')],
   ] as const
+  return specs.filter(([, value]) => hasWagonSpecValue(value))
 }
 
 export function WagonCard({ wagon, related = false }: { wagon: Wagon; related?: boolean }) {
   const { model } = wagon
   const photo = wagonPhoto(wagon)
+  const specs = wagonCardSpecs(wagon)
   const Heading = related ? 'h3' : 'h2'
 
   return (
@@ -32,14 +34,14 @@ export function WagonCard({ wagon, related = false }: { wagon: Wagon; related?: 
           : <div className="wagon-catalog-card-placeholder">Фото не добавлено</div>}
         <Heading>{model}</Heading>
       </div>
-      <dl>
-        {wagonCardSpecs(wagon).map(([label, value]) => (
+      {specs.length > 0 && <dl>
+        {specs.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>{value === '' || value === null ? '—' : value}</dd>
+            <dd>{value}</dd>
           </div>
         ))}
-      </dl>
+      </dl>}
     </article>
   )
 }
