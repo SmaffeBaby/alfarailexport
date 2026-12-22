@@ -10,3 +10,4 @@ target/
 magnat-development-ca.crt
 supabase/.branches/
 supabase/.temp/
+/uploads/

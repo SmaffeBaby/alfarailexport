@@ -6,3 +6,4 @@ dist
 **/.tanstack
 .env*
 supabase
+uploads

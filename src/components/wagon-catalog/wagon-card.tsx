@@ -30,8 +30,11 @@ export function WagonCard({ wagon, related = false }: { wagon: Wagon; related?: 
       <Link to="/wagon-album/$wagonId" params={{ wagonId: wagon.id }} className="wagon-card-link"
         aria-label={`Вагон ${model} — подробнее`} />
       <div className="wagon-catalog-card-visual">
-        {photo ? <img src={photo} alt={`Вагон ${model}`} width={425} height={200} loading="lazy" />
-          : <div className="wagon-catalog-card-placeholder">Фото не добавлено</div>}
+        <div className="wagon-catalog-card-image-frame">
+          {photo ? <img src={photo} alt={`${wagon.photo_kind === 'diagram' ? 'Чертёж вагона' : 'Вагон'} ${model}`}
+            data-fit={wagon.photo_kind === 'diagram' ? 'contain' : undefined} width={425} height={200} loading="lazy" />
+            : <div className="wagon-catalog-card-placeholder">Фото не добавлено</div>}
+        </div>
         <Heading>{model}</Heading>
       </div>
       {specs.length > 0 && <dl>

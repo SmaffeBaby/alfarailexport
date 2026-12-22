@@ -357,11 +357,18 @@
   outline-offset: -2px;
 }
 
-.wagon-catalog-card-visual img,
+.wagon-catalog-card-image-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 425 / 200;
+}
+
+.wagon-catalog-card-image-frame img,
 .wagon-catalog-card-placeholder {
   width: 100%;
-  height: auto;
-  aspect-ratio: 425 / 200;
+  height: 100%;
   border-radius: 20px;
   object-fit: cover;
 }
@@ -370,6 +377,13 @@
   display: grid;
   place-items: center;
   border: 1px solid var(--catalog-line);
+}
+
+.wagon-catalog-card-image-frame img[data-fit='contain'] {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
 }
 
 .wagon-catalog-card :is(h2, h3) {

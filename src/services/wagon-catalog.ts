@@ -3,7 +3,7 @@ import type { Wagon } from '../types/wagon-catalog'
 import { storeSiteImage } from './site-image-storage'
 import { supabase } from './supabase'
 
-const columns = 'id, model, category, purpose, manufacturer, capacity, volume, door_width, door_height, body_length, body_width, year, notes, photo, is_example, revision'
+const columns = 'id, model, category, purpose, manufacturer, capacity, volume, door_width, door_height, body_length, body_width, year, notes, photo, photo_kind, is_example, revision'
 const batchSize = 500
 
 async function fetchWagons(signal: AbortSignal): Promise<Wagon[]> {

@@ -27,10 +27,15 @@ export type WagonImage = { src: string; label: string; fit?: 'contain' }
 
 export function wagonGallery(wagon: Wagon): WagonImage[] {
   const mainPhoto = wagonPhoto(wagon)
-  const images = mainPhoto ? [{ src: mainPhoto, label: `Фото вагона ${wagon.model}` }] : []
+  const isDiagram = wagon.photo_kind === 'diagram'
+  const images: WagonImage[] = mainPhoto ? [{
+    src: mainPhoto,
+    label: `${isDiagram ? 'Чертёж' : 'Фото'} вагона ${wagon.model}`,
+    fit: isDiagram ? 'contain' : undefined,
+  }] : []
   if (!isWagonDetailExample(wagon)) return images
   return [
-    { src: wagon.photo ? mainPhoto : photo, label: `Фото вагона ${wagon.model}` },
+    ...(wagon.photo ? images : [{ src: photo, label: `Фото вагона ${wagon.model}` }]),
     { src: diagram, label: `Чертёж вагона ${wagon.model}`, fit: 'contain' },
   ]
 }

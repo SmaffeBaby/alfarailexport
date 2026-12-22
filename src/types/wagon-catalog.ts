@@ -13,6 +13,7 @@ export type Wagon = {
   year: number | null
   notes: string
   photo: string
+  photo_kind: 'photo' | 'diagram'
   is_example: boolean
   revision: number
 }

@@ -20,7 +20,7 @@ function newWagon(): Wagon {
   return {
     id: crypto.randomUUID(), model: '', category: '', purpose: '', manufacturer: '',
     capacity: null, volume: null, door_width: null, door_height: null,
-    body_length: null, body_width: null, year: null, notes: '', photo: '',
+    body_length: null, body_width: null, year: null, notes: '', photo: '', photo_kind: 'photo',
     is_example: false, revision: 0,
   }
 }
@@ -47,7 +47,7 @@ function WagonForm({ initial, isNew, categories, busy, onCancel, onSave }: {
     setPreparing(true)
     setError('')
     try {
-      update({ photo: await prepareSiteImage(file) })
+      update({ photo: await prepareSiteImage(file), photo_kind: 'photo' })
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Не удалось подготовить фотографию.')
     } finally {
@@ -97,14 +97,23 @@ function WagonForm({ initial, isNew, categories, busy, onCancel, onSave }: {
             onChange={(event) => update({ notes: event.currentTarget.value })} />
         </label>
         {photo && <img className="max-h-40 max-w-full rounded-md object-contain" src={photo} alt="Предпросмотр вагона" />}
-        <label className="block text-sm">Загрузить фотографию вагона
+        <label className="block text-sm">Загрузить изображение вагона
           <input className={input} type="file" accept={siteImageAccept} onChange={(event) => {
             const file = event.currentTarget.files?.[0]
             event.currentTarget.value = ''
             if (file) void pickPhoto(file)
           }} />
         </label>
-        {draft.photo && <button className={button} type="button" onClick={() => update({ photo: '' })}>Сбросить фотографию</button>}
+        {draft.photo && <>
+          <label className="block max-w-xs text-sm">Тип изображения
+            <select className={input} value={draft.photo_kind} onChange={(event) =>
+              update({ photo_kind: event.currentTarget.value === 'diagram' ? 'diagram' : 'photo' })}>
+              <option value="photo">Фотография</option>
+              <option value="diagram">Чертёж</option>
+            </select>
+          </label>
+          <button className={button} type="button" onClick={() => update({ photo: '', photo_kind: 'photo' })}>Сбросить изображение</button>
+        </>}
         {initial.is_example && <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={draft.is_example} onChange={(event) => update({ is_example: event.currentTarget.checked })} />
           Пример из макета
