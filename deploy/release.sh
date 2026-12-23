@@ -71,10 +71,10 @@ finish_release() {
     if [[ "$verify_started" == true ]]; then
         printf 'Application verification failed for %s; restoring the preceding containers.\n' "$sha" >&2
         if [[ -n "$old_sha" ]]; then
-            compose "$project/.releases/$old_sha" up -d --wait --wait-timeout 100 --no-build || true
+            compose "$project/.releases/$old_sha" up -d --wait --wait-timeout 180 --no-build || true
         else
             docker compose -f "$project/compose.yaml" -f "$project/compose.production.yaml" \
-                up -d --wait --wait-timeout 100 --no-build || true
+                up -d --wait --wait-timeout 180 --no-build || true
         fi
     fi
 
@@ -190,9 +190,9 @@ fi
 
 verify_started=true
 if changed compose.production.yaml; then
-    compose "$release" up -d --wait --wait-timeout 100 --no-build
+    compose "$release" up -d --wait --wait-timeout 180 --no-build
 elif (( ${#services[@]} )); then
-    compose "$release" up -d --wait --wait-timeout 100 --no-build --no-deps "${services[@]}"
+    compose "$release" up -d --wait --wait-timeout 180 --no-build --no-deps "${services[@]}"
 fi
 
 curl -fsS --connect-timeout 5 --max-time 10 "$site/" | grep -q '<title>Alfrail Export</title>'
